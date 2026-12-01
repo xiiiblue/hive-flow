@@ -6,6 +6,8 @@ from pathlib import Path
 import json
 from threading import Barrier, Lock, Thread
 import unittest
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from execution_control import PATH, apply, plan as execution_plan
 from adopted_issue import plan as issue_plan
 from source_evidence import check_baseline, save_baseline, verify_source, expected_block

@@ -161,7 +161,7 @@ class ExportTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         sys.path.insert(0, str(root / 'scripts/hiveflow'))
         self.addCleanup(sys.path.pop, 0)
-        spec = importlib.util.spec_from_file_location('export_loading_fixture', root / 'scripts/hiveflow/test_spec_loading.py')
+        spec = importlib.util.spec_from_file_location('export_loading_fixture', root / 'scripts/hiveflow/tests/test_spec_loading.py')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         commit = json.loads((root / 'export-manifest.json').read_text())['commit']

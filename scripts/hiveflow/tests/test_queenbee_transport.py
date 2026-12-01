@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import queenbee_transport as transport
 import test_wecom_notify as fixtures
 import wecom_notify as notify

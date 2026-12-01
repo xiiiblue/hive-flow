@@ -4,10 +4,12 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import unittest
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_docs import SECRET_PATTERNS
 from test_spec_loading import validate_manifest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / 'docs/06-自动化'
 ARCHIVE = ROOT / 'docs/22-历史基线材料/HiveFlow历史归档'
 PUBLIC_LICENSE_URL = 'https://github.com/xiiiblue/hive-flow/blob/main/LICENSE'
@@ -48,6 +50,8 @@ class MigrationTests(unittest.TestCase):
                         self.assertFalse(target.is_symlink())
                         self.assertTrue(target.resolve().is_relative_to(ROOT))
                 else:
+                    if not target.exists() and row['target'].startswith('scripts/hiveflow/test_'):
+                        target = ROOT / 'scripts/hiveflow/tests' / target.name
                     self.assertTrue(target.is_file())
                     self.assertFalse(target.is_symlink())
                     self.assertTrue(target.resolve().is_relative_to(ROOT))
@@ -104,8 +108,8 @@ class MigrationTests(unittest.TestCase):
 
     def test_no_old_runtime_authority_or_unmigrated_commands(self):
         for folder in (DOCS,ROOT/'scripts/hiveflow'):
-            for path in folder.iterdir():
-                if path.suffix not in ('.md','.py','.mjs'): continue
+            for path in folder.rglob('*'):
+                if not path.is_file() or path.suffix not in ('.md','.py','.mjs'): continue
                 text=path.read_text()
                 self.assertEqual(retired_runtime_links(text), [], path.name)
                 self.assertNotRegex(text,r"REPO\s*=\s*['\"]xiiiblue/hive-flow")
@@ -124,7 +128,7 @@ class MigrationTests(unittest.TestCase):
                 self.assertEqual(retired_runtime_links(base + suffix), [base + suffix])
 
     def test_pure_tools_compile_without_import_side_effects(self):
-        for path in (ROOT/'scripts/hiveflow').glob('*.py'):
+        for path in (ROOT/'scripts/hiveflow').rglob('*.py'):
             compile(path.read_text(),str(path),'exec')
         tree=ast.parse((ROOT/'scripts/hiveflow/adoption_record.py').read_text())
         names={n.name for n in tree.body if isinstance(n,ast.FunctionDef)}
@@ -145,7 +149,7 @@ class MigrationTests(unittest.TestCase):
         self.assertIn('contents: read',text)
         self.assertNotRegex(text,r'(?m)^\s*(?:schedule|cron|secrets):')
         self.assertNotRegex(text,r'(?:dev:deploy|automation_update|issues: write|contents: write)')
-        self.assertIn('scripts/hiveflow/test_adoption_record.py',text)
+        self.assertIn('scripts/hiveflow/tests/test_adoption_record.py',text)
 
 
 if __name__ == '__main__': unittest.main()

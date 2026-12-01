@@ -2,6 +2,9 @@
 from copy import deepcopy
 import unittest
 import json
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from validate_delivery import validate, parse_wakeup, strict_json
 
 RECORD = dict(schemaVersion=1, deliveryId='example-42-v1', repository='example/project', issue=42,

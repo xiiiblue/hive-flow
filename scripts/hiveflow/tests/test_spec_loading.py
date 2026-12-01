@@ -9,19 +9,21 @@ import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 # 副本测试识别同仓同提交的上游链接；不改变真实加载器的权限或路径清单。
 def export_entry_path(link):
     path = link.split('#')[0]
     if '://' in path:
-        base = 'https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/'
+        base = 'https://github.com/xiiiblue/hive-os/blob/e2efea802d0c06c68ed566dc5e8527bcae6ea895/'
         require(path.startswith(base), 'export link has different source')
         path = path[len(base):]
         require('..' not in PurePosixPath(path).parts, 'export link leaves source')
         return path
     return posixpath.normpath(str(PurePosixPath('docs/06-自动化', path)))
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from spec_loader import (REPO, MANIFEST, COMMON, RETIRED_ENTRIES, SCENARIOS, Blocked,
                          require, digest, validate_manifest, git, local_metadata, load, selected_text)
 
@@ -158,7 +160,7 @@ def main():
         test('review_cannot_load_automation', lambda: load(area, metadata, 'review', phase='automation'), blocked=True)
         test('unknown_phase', lambda: load(area, metadata, 'delivery', phase='unexpected'), blocked=True)
         # 原文来自9b698a678bc637dee983a8361e26286516d65a9e的同路径清单；离线测试不依赖本机Git历史。
-        legacy = json.loads((ROOT / 'scripts/hiveflow/fixtures/spec-manifest-schema1.json').read_text())
+        legacy = json.loads((ROOT / 'scripts/hiveflow/tests/fixtures/spec-manifest-schema1.json').read_text())
         for route in sorted(SCENARIOS):
             expected_files = dict(legacy['common'], **legacy['scenarios'][route])
             test('historical_schema1_' + route, lambda r=route:

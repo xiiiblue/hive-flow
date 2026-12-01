@@ -14,19 +14,17 @@ REPOSITORY = 'xiiiblue/hive-os'
 PREFIXES = ('docs/06-自动化/', 'docs/11-手册/05-自动化手册/', 'scripts/hiveflow/')
 MANIFEST = 'export-manifest.json'
 EXCLUDED_SCRIPT_PREFIXES = (
-    'scripts/hiveflow/HERMES-',
+    'scripts/hiveflow/hermes-203/',
     'scripts/hiveflow/app_server_',
     'scripts/hiveflow/hermes_',
     'scripts/hiveflow/managed_launch',
     'scripts/hiveflow/manual_recovery',
-    'scripts/hiveflow/queenbee-owner-review',
     'scripts/hiveflow/queenbee_owner_review',
-    'scripts/hiveflow/test_app_server_',
-    'scripts/hiveflow/test_hermes_',
-    'scripts/hiveflow/test_managed_launch',
-    'scripts/hiveflow/test_manual_recovery',
-    'scripts/hiveflow/test_queenbee_owner_review',
-    'scripts/hiveflow/tests/',
+    'scripts/hiveflow/tests/test_app_server',
+    'scripts/hiveflow/tests/test_hermes_',
+    'scripts/hiveflow/tests/test_managed_launch',
+    'scripts/hiveflow/tests/test_manual_recovery',
+    'scripts/hiveflow/tests/test_queenbee_owner_review',
 )
 EXCLUDED_SCRIPT_SUFFIXES = ('.patch', '.yaml')
 
@@ -47,8 +45,10 @@ def allowed_path(name):
     path = PurePosixPath(name)
     if path.is_absolute() or '..' in path.parts or not name.startswith(PREFIXES):
         return False
-    if name.startswith('scripts/hiveflow/fixtures/'):
-        return len(path.parts) == 4 and path.suffix == '.json'
+    if name.startswith('scripts/hiveflow/tests/fixtures/'):
+        return len(path.parts) == 5 and path.suffix == '.json'
+    if name.startswith('scripts/hiveflow/tests/'):
+        return len(path.parts) == 4 and path.suffix == '.py'
     return (len(path.parts) == (4 if name.startswith(PREFIXES[1]) else 3) and
             (path.suffix in ('.md', '.json', '.py', '.mjs') or path.name == '.gitignore'))
 
@@ -99,13 +99,13 @@ def adapt(name, raw, commit, included):
         marker = 'LIVE_TRANSPORTS_ENABLED = True'
         assert text.count(marker) == 1, '上游通知传输入口变化，需要重新审阅'
         return text.replace(marker, 'LIVE_TRANSPORTS_ENABLED = False').encode(), ['public-offline-notifications']
-    if name == 'scripts/hiveflow/test_wecom_notify.py':
+    if name == 'scripts/hiveflow/tests/test_wecom_notify.py':
         text = raw.decode('utf-8')
         marker = '    def test_changed_approved_hash_refuses_before_sending(self):'
         assert text.count(marker) == 1, '上游通知合成测试变化，需要重新审阅'
         replacement = "    @patch.object(notify, 'LIVE_TRANSPORTS_ENABLED', True)\n" + marker
         return text.replace(marker, replacement).encode(), ['public-synthetic-notification-test']
-    if name == 'scripts/hiveflow/test_queenbee_transport.py':
+    if name == 'scripts/hiveflow/tests/test_queenbee_transport.py':
         text = raw.decode('utf-8')
         m1 = "        with patch.object(transport, 'source_instance', return_value=True):"
         m2 = "        with patch.object(transport, 'call_gateway', return_value={'status': 'wecom_ack'}) as send:"
@@ -113,7 +113,7 @@ def adapt(name, raw, commit, included):
         text = text.replace(m1, "        with patch.object(transport, 'LIVE_TRANSPORTS_ENABLED', True), patch.object(transport, 'source_instance', return_value=True):")
         text = text.replace(m2, "        with patch.object(notify, 'LIVE_TRANSPORTS_ENABLED', True), patch.object(transport, 'call_gateway', return_value={'status': 'wecom_ack'}) as send:")
         return text.encode(), ['public-synthetic-notification-test']
-    if name == 'scripts/hiveflow/test_migration.py':
+    if name == 'scripts/hiveflow/tests/test_migration.py':
         text = raw.decode('utf-8')
         assert "'203'" in text, '上游手册角色测试变化，需要重新审阅'
         text = text.replace("'203'", "'远程开发机'")
@@ -148,9 +148,9 @@ def adapt(name, raw, commit, included):
         assert text.count(marker) == 1, '上游联网入口变化，需要重新审阅'
         text = text.replace(marker, marker + "        raise RuntimeError('Public reference export disables live GitHub transport; use authorized business repository')\n", 1)
         return text.encode(), ['public-offline-transport']
-    if name == 'scripts/hiveflow/test_execution_control.py':
+    if name == 'scripts/hiveflow/tests/test_execution_control.py':
         text = raw.decode('utf-8')
-        marker = "        root = Path(__file__).resolve().parents[2]\n"
+        marker = "        root = Path(__file__).resolve().parents[3]\n"
         old = "content = registry.encode() if path.endswith('BUG/README.md') else (root/path).read_bytes()"
         assert marker in text and old in text, '上游登记测试变化，需要重新审阅'
         block = '<!-- HIVE-ISSUE-SYNC:START -->\n> 正式状态：In Progress\n<!-- HIVE-ISSUE-SYNC:END -->'
@@ -162,9 +162,9 @@ def adapt(name, raw, commit, included):
         text = text.replace(old, "content = registry.encode() if path.endswith('BUG/README.md') else generator_fixtures[path].encode()", 1)
         text = text.replace('test_sync_verifier_uses_shared_source_and_committed_generator', 'test_sync_verifier_uses_shared_source_and_synthetic_generator')
         return text.encode(), ['public-synthetic-generator-test']
-    if name == 'scripts/hiveflow/test_spec_loading.py':
+    if name == 'scripts/hiveflow/tests/test_spec_loading.py':
         text = raw.decode('utf-8')
-        marker = 'ROOT = Path(__file__).resolve().parents[2]\n'
+        marker = 'ROOT = Path(__file__).resolve().parents[3]\n'
         helper = f'''\n\n# 副本测试识别同仓同提交的上游链接；不改变真实加载器的权限或路径清单。
 def export_entry_path(link):
     path = link.split('#')[0]

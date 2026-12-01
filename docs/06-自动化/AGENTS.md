@@ -6,7 +6,7 @@
 >
 > 本文负责：约束 `docs/06-自动化/` 的规范加载底线、目录分工与文档维护检查
 
-本文件在进入 `delivery` 路线或修改 `docs/06-自动化/` 时生效，权限底线服从仓库根 [AGENTS.md](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/AGENTS.md)。
+本文件在进入 `delivery` 路线或修改 `docs/06-自动化/` 时生效，权限底线服从仓库根 [AGENTS.md](https://github.com/xiiiblue/hive-os/blob/e2efea802d0c06c68ed566dc5e8527bcae6ea895/AGENTS.md)。
 
 ## 1. 运行加载底线
 
@@ -20,7 +20,7 @@
 - 严禁在规范、脚本或测试中写入真实密钥、Webhook 地址、内网 IP、本机用户路径或群成员私有 ID。
 - 修改规范后必须运行：
   - `TMPDIR=/tmp python3 scripts/hiveflow/check_docs.py`
-  - `TMPDIR=/tmp python3 -B scripts/hiveflow/test_spec_loading.py`
+  - `TMPDIR=/tmp python3 -B scripts/hiveflow/tests/test_spec_loading.py`
   - `TMPDIR=/tmp python3 -m unittest discover -s scripts/hiveflow -p "test_*.py"`
   - `TMPDIR=/tmp pnpm docs:check`（涉及脚本或清单变更时按根 `AGENTS.md` 跑 `TMPDIR=/tmp pnpm verify`）。
-- 本目录修改不会自动同步到 `docs/11-手册/05-自动化手册/`、`xiiiblue/flow` 网站或 `xiiiblue/hive-flow` 独立仓；维护顺序见 [HFL-016](HFL-016-文档维护规则.md) 与 [IDX-004](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/02-设计/00-索引与追踪/IDX-004-副产物维护链路.md)。
+- 本目录修改不会自动同步到 `docs/11-手册/05-自动化手册/`、`xiiiblue/flow` 网站或 `xiiiblue/hive-flow` 独立仓；维护顺序见 [HFL-016](HFL-016-文档维护规则.md) 与 [IDX-004](https://github.com/xiiiblue/hive-os/blob/e2efea802d0c06c68ed566dc5e8527bcae6ea895/docs/02-设计/00-索引与追踪/IDX-004-副产物维护链路.md)。

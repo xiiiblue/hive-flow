@@ -6,7 +6,7 @@
 >
 > 本文负责：集中定义 HiveOS 本仓的企微通道分工、双机协作、工作树与基线约束、示例开发环境/示例联调环境 发布公告规则及当前能力状态
 
-本文件是 HiveFlow 2.0 在 **HiveOS 本仓** 的唯一本地化与现状说明（随公共集加载）。所有旧 Dots、Slack 与独立 HTTP 桥接协议均已退出主线，仅作历史核对（见 [HiveFlow 历史归档](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/22-历史基线材料/HiveFlow历史归档/README.md)）。
+本文件是 HiveFlow 2.0 在 **HiveOS 本仓** 的唯一本地化与现状说明（随公共集加载）。所有旧 Dots、Slack 与独立 HTTP 桥接协议均已退出主线，仅作历史核对（见 [HiveFlow 历史归档](https://github.com/xiiiblue/hive-os/blob/e2efea802d0c06c68ed566dc5e8527bcae6ea895/docs/22-历史基线材料/HiveFlow历史归档/README.md)）。
 
 ## 企微通道与双机分工
 
@@ -14,12 +14,12 @@
 |---|---|---|
 |**QueenBee（企微长连接 → 远程开发机 Hermes）**|获准群即时答疑、只读调查、建 GitHub Issue；与 Director 的受控私聊交互|普通 Markdown 成员标记无法触发真正 `@` 提醒，**不作为默认正式回执或发布公告通道**；私聊保留流式输出，仅对 Codex 过程通知降频|
 |**NotifyBee（企微 HTTPS Webhook）**|默认发送正式事项回执（含真实 `<@userid>` 提醒）与示例联调环境 发布公告|真实 Webhook 仅存本机 0600 私有配置；HiveOS 的 GitHub Issue 统一发往项目固定回执群|
-|**远程开发机 机器（Hermes + 受管 Codex）**|运行 Hermes 网关、本机受管交互式 Codex（App Server 持久线程）与获准的原生自动化调度|运行配置与真实启停以 远程开发机 读回为准；接入细节见 `scripts/hiveflow/HERMES-远程开发机.md` 与 `HERMES-APP-SERVER.md`|
+|**远程开发机 机器（Hermes + 受管 Codex）**|运行 Hermes 网关、本机受管交互式 Codex（App Server 持久线程）与获准的原生自动化调度|运行配置与真实启停以 远程开发机 读回为准；接入细节见 `scripts/hiveflow/hermes-远程开发机/HERMES-远程开发机.md` 与 `HERMES-APP-SERVER.md`|
 |**MacMini（本机开发机）**|由 Director 直接进行人机协同开发、编译与测试，不受 Hermes 指导|直接对话按 [HFL-003 本人直接Codex手动入口](HFL-003-协作流程与授权.md#本人直接codex手动入口) 执行；默认不发纯前端包，仅做研发与测试|
 
 ## 远端 `main` 基线与工作树规则
 
-双机并行开发统一遵守 [STD-004 第 1.5 节](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/00-规范/STD-004-Git协作与开发验证.md#15远程main基线检查) 与 [STD-006](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/00-规范/STD-006-HiveOS本仓本地化约定.md#22双机主目录同步)：
+双机并行开发统一遵守 [STD-004 第 1.5 节](https://github.com/xiiiblue/hive-os/blob/e2efea802d0c06c68ed566dc5e8527bcae6ea895/docs/00-规范/STD-004-Git协作与开发验证.md#15远程main基线检查) 与 [STD-006](https://github.com/xiiiblue/hive-os/blob/e2efea802d0c06c68ed566dc5e8527bcae6ea895/docs/00-规范/STD-006-HiveOS本仓本地化约定.md#22双机主目录同步)：
 
 - **基线检查**：新任务开分支、续做旧分支及合入 `main` 前，通过 `TMPDIR=/tmp python3 -B scripts/hiveflow/main_baseline.py`（独占临时 Git 引用直查远端 `origin/main`，不依赖本地陈旧缓存）核对基线。
 - **独立工作树**：远程开发机 受管任务与并行任务须在规范路径的独立 worktree 中执行，不在共享主目录直接脏改；合入 `main` 并推送后，按 `STD-006` 同步 MacMini 与 远程开发机 主目录。
@@ -91,7 +91,7 @@
 
 ## 当前能力与验收状态总表
 
-下表浓缩自 [历史验收台账](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/22-历史基线材料/HiveFlow历史归档/HFL-019-接入与验收记录.md)（历史逐日记录及旧桥接验证留在归档目录）。**表中记录仅代表对应日期与范围的观测事实，不作为持续在线保证或未来未测范围的通过证明**；具体业务执行前仍按现场读回核验。
+下表浓缩自 [历史验收台账](https://github.com/xiiiblue/hive-os/blob/e2efea802d0c06c68ed566dc5e8527bcae6ea895/docs/22-历史基线材料/HiveFlow历史归档/HFL-019-接入与验收记录.md)（历史逐日记录及旧桥接验证留在归档目录）。**表中记录仅代表对应日期与范围的观测事实，不作为持续在线保证或未来未测范围的通过证明**；具体业务执行前仍按现场读回核验。
 
 |能力项|当前生效结论与已验证范围（截至 2026-11）|明确未覆盖 / 限制|
 |---|---|---|

@@ -1,6 +1,9 @@
 """仅合成数据；不证明GitHub来源、CAS或真实自动交付。"""
 from copy import deepcopy
 import unittest
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from adopted_issue import candidate, plan
 
 BODY = '''提出人：示例

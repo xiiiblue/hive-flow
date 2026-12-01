@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SAFE_FIELDS = {'model_display_name', 'model_enabled', 'model_choices', 'necessary_feature_flag'}
 SAFE_QUERIES = {'deployment', 'service_status', 'safe_config', 'bounded_logs', 'stateless_view'}
 EFFECTS = {'state_write', 'inference_fee', 'create_session', 'tool_action', 'external_action',

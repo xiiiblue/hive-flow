@@ -28,7 +28,7 @@ HiveFlow是一套让人和智能体协同处理反馈的方法、规则与离线
 git clone https://github.com/xiiiblue/hive-flow.git
 cd hive-flow
 python3 -B scripts/check_repository.py
-python3 -B scripts/hiveflow/test_spec_loading.py
+python3 -B scripts/hiveflow/tests/test_spec_loading.py
 python3 -B -m unittest discover -s scripts/hiveflow -p 'test_*.py'
 python3 -B scripts/test_export.py
 ```

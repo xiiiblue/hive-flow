@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from adoption_record import BRANCH, PATH, REPOSITORY, config_sha, plan, strict_json
 
 CONFIG = dict(schemaVersion=1, configId='synthetic-config', mode='full_delivery', repository=REPOSITORY,
@@ -196,7 +197,7 @@ class AdoptionTests(unittest.TestCase):
             with self.assertRaises(ValueError): strict_json(raw)
 
     def test_cli_only_prints_proposal(self):
-        tool=Path(__file__).with_name('adoption_record.py')
+        tool=Path(__file__).resolve().parents[1]/'adoption_record.py'
         answer=subprocess.run([sys.executable,'-B',str(tool)],input=json.dumps(envelope()),capture_output=True,text=True,check=True)
         self.assertTrue(json.loads(answer.stdout)['write'])
         bad=subprocess.run([sys.executable,'-B',str(tool)],input='{}',capture_output=True,text=True)
