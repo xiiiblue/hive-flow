@@ -13,18 +13,43 @@ ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'xiiiblue/hive-os'
 PREFIXES = ('docs/06-自动化/', 'docs/11-手册/05-自动化手册/', 'scripts/hiveflow/')
 MANIFEST = 'export-manifest.json'
+EXCLUDED_SCRIPT_PREFIXES = (
+    'scripts/hiveflow/HERMES-',
+    'scripts/hiveflow/app_server_',
+    'scripts/hiveflow/hermes_',
+    'scripts/hiveflow/managed_launch',
+    'scripts/hiveflow/manual_recovery',
+    'scripts/hiveflow/queenbee-owner-review',
+    'scripts/hiveflow/queenbee_owner_review',
+    'scripts/hiveflow/test_app_server_',
+    'scripts/hiveflow/test_hermes_',
+    'scripts/hiveflow/test_managed_launch',
+    'scripts/hiveflow/test_manual_recovery',
+    'scripts/hiveflow/test_queenbee_owner_review',
+    'scripts/hiveflow/tests/',
+)
+EXCLUDED_SCRIPT_SUFFIXES = ('.patch', '.yaml')
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def is_excluded_host_file(name):
+    return name.startswith('scripts/hiveflow/') and (
+        name.startswith(EXCLUDED_SCRIPT_PREFIXES) or name.endswith(EXCLUDED_SCRIPT_SUFFIXES)
+    )
+
+
 def allowed_path(name):
     if not isinstance(name, str):
         return False
     path = PurePosixPath(name)
-    return (not path.is_absolute() and '..' not in path.parts and
-            name.startswith(PREFIXES) and len(path.parts) == (4 if name.startswith(PREFIXES[1]) else 3) and
+    if path.is_absolute() or '..' in path.parts or not name.startswith(PREFIXES):
+        return False
+    if name.startswith('scripts/hiveflow/fixtures/'):
+        return len(path.parts) == 4 and path.suffix == '.json'
+    return (len(path.parts) == (4 if name.startswith(PREFIXES[1]) else 3) and
             (path.suffix in ('.md', '.json', '.py', '.mjs') or path.name == '.gitignore'))
 
 
@@ -69,7 +94,7 @@ def validate_export(root, manifest):
 def adapt(name, raw, commit, included):
     """登记公开导航、环境别名、离线传输和合成测试适配；不改变授权与状态规则。"""
     base = 'https://github.com/' + REPOSITORY + '/blob/' + commit + '/'
-    if name == 'scripts/hiveflow/wecom_notify.py':
+    if name in ('scripts/hiveflow/wecom_notify.py', 'scripts/hiveflow/queenbee_transport.py'):
         text = raw.decode('utf-8')
         marker = 'LIVE_TRANSPORTS_ENABLED = True'
         assert text.count(marker) == 1, '上游通知传输入口变化，需要重新审阅'
@@ -80,10 +105,43 @@ def adapt(name, raw, commit, included):
         assert text.count(marker) == 1, '上游通知合成测试变化，需要重新审阅'
         replacement = "    @patch.object(notify, 'LIVE_TRANSPORTS_ENABLED', True)\n" + marker
         return text.replace(marker, replacement).encode(), ['public-synthetic-notification-test']
+    if name == 'scripts/hiveflow/test_queenbee_transport.py':
+        text = raw.decode('utf-8')
+        m1 = "        with patch.object(transport, 'source_instance', return_value=True):"
+        m2 = "        with patch.object(transport, 'call_gateway', return_value={'status': 'wecom_ack'}) as send:"
+        assert text.count(m1) == 2 and text.count(m2) == 1, '上游QueenBee合成测试变化，需要重新审阅'
+        text = text.replace(m1, "        with patch.object(transport, 'LIVE_TRANSPORTS_ENABLED', True), patch.object(transport, 'source_instance', return_value=True):")
+        text = text.replace(m2, "        with patch.object(notify, 'LIVE_TRANSPORTS_ENABLED', True), patch.object(transport, 'call_gateway', return_value={'status': 'wecom_ack'}) as send:")
+        return text.encode(), ['public-synthetic-notification-test']
     if name == 'scripts/hiveflow/test_migration.py':
         text = raw.decode('utf-8')
         assert "'203'" in text, '上游手册角色测试变化，需要重新审阅'
-        return text.replace("'203'", "'远程开发机'").encode(), ['public-environment-alias-test']
+        text = text.replace("'203'", "'远程开发机'")
+        old_inv = "    def test_complete_source_inventory_and_targets(self):\n        data = json.loads((ARCHIVE / 'migration-map.json').read_text())"
+        old_status = "    def test_runtime_status_has_dated_evidence_and_no_manifest_expansion(self):\n        status = ARCHIVE / 'HFL-019-接入与验收记录.md'"
+        assert old_inv in text and old_status in text, '上游归档迁移测试变化，需要重新审阅'
+        text = text.replace(
+            old_inv,
+            "    def test_complete_source_inventory_and_targets(self):\n"
+            "        if not (ARCHIVE / 'migration-map.json').exists():\n"
+            "            self.skipTest('public export omits upstream archive directory')\n"
+            "        data = json.loads((ARCHIVE / 'migration-map.json').read_text())",
+            1,
+        )
+        text = text.replace(
+            old_status,
+            "    def test_runtime_status_has_dated_evidence_and_no_manifest_expansion(self):\n"
+            "        local_status = (DOCS / 'HFL-022-Hermes接入与双机协作.md').read_text()\n"
+            "        self.assertIn('## 当前能力与验收状态总表', local_status)\n"
+            "        manifest = json.loads((DOCS / 'spec-manifest.json').read_text())\n"
+            "        for scenario in ('intake', 'review', 'delivery'):\n"
+            "            self.assertNotIn('docs/06-自动化/HFL-019-接入与验收记录.md', validate_manifest(manifest, scenario))\n"
+            "        if not (ARCHIVE / 'HFL-019-接入与验收记录.md').exists():\n"
+            "            return\n"
+            "        status = ARCHIVE / 'HFL-019-接入与验收记录.md'",
+            1,
+        )
+        return text.encode(), ['public-environment-alias-test', 'public-omit-upstream-archive-test']
     if name == 'scripts/hiveflow/control_store.py':
         text = raw.decode('utf-8')
         marker = "    def api(self, endpoint, method='GET', payload=None):\n"
@@ -93,15 +151,15 @@ def adapt(name, raw, commit, included):
     if name == 'scripts/hiveflow/test_execution_control.py':
         text = raw.decode('utf-8')
         marker = "        root = Path(__file__).resolve().parents[2]\n"
-        old = "content = registry.encode() if path.endswith('ISSUE/README.md') else (root/path).read_bytes()"
+        old = "content = registry.encode() if path.endswith('BUG/README.md') else (root/path).read_bytes()"
         assert marker in text and old in text, '上游登记测试变化，需要重新审阅'
         block = '<!-- HIVE-ISSUE-SYNC:START -->\n> 正式状态：In Progress\n<!-- HIVE-ISSUE-SYNC:END -->'
         fixtures = {
-            'scripts/workflows/manage-issue.mjs': 'export function managedIssueBlock() { return '+json.dumps(block)+'; }',
-            'scripts/lib/governance/issue-registry.mjs': 'export function extractIssueRows() { return [{external:"[#12](https://github.com/xiiiblue/hive-os/issues/12)"}]; }',
+            'scripts/workflows/manage-bug.mjs': 'export function managedBugBlock() { return '+json.dumps(block)+'; }',
+            'scripts/lib/governance/bug-registry.mjs': 'export function extractBugRows() { return [{external:"[#12](https://github.com/xiiiblue/hive-os/issues/12)"}]; }',
         }
         text = text.replace(marker, "        # 公开副本只测同步核验契约；真实HiveOS生成器集成仍由上游验证。\n        generator_fixtures = " + repr(fixtures) + "\n", 1)
-        text = text.replace(old, "content = registry.encode() if path.endswith('ISSUE/README.md') else generator_fixtures[path].encode()", 1)
+        text = text.replace(old, "content = registry.encode() if path.endswith('BUG/README.md') else generator_fixtures[path].encode()", 1)
         text = text.replace('test_sync_verifier_uses_shared_source_and_committed_generator', 'test_sync_verifier_uses_shared_source_and_synthetic_generator')
         return text.encode(), ['public-synthetic-generator-test']
     if name == 'scripts/hiveflow/test_spec_loading.py':
@@ -150,14 +208,18 @@ def export_entry_path(link):
 
     text = re.sub(r'\]\(([^)]+)\)', link, text)
     if name == 'docs/06-自动化/README.md':
-        old = '本目录与HiveOS业务同仓，是HiveFlow的唯一权威来源。'
+        old = '本目录保存 **HiveFlow 2.0** 的现行执行规范。'
         assert old in text, '上游目录说明变化，需要重新审阅副本说明'
-        text = text.replace(old, '本目录是HiveOS现行规范的固定版本副本；唯一权威来源仍为HiveOS的`docs/06-自动化/`，本仓库不作为业务任务读取来源。')
+        text = text.replace(old, '本目录是HiveOS现行 **HiveFlow 2.0** 规范的固定版本公开参考副本；唯一权威来源仍为HiveOS的`docs/06-自动化/`，本仓库不作为业务任务读取来源。')
         changes.append('export-context')
     if name == 'docs/11-手册/05-自动化手册/README.md':
-        assert '本手册不代表网站的实时版本。' in text, '上游手册状态说明变化，需要重新审阅'
-    if '51.8' in text:
-        text = text.replace('51.8开发环境', '示例开发环境').replace('51.8', '示例开发环境')
+        assert '网站从经过审阅的手册取材，公开副本提供规范参考和离线工具。' in text, '上游手册状态说明变化，需要重新审阅'
+    if '51.8' in text or '51.133' in text:
+        text = (text.replace('51.8开发环境', '示例开发环境')
+                    .replace('51.8', '示例开发环境')
+                    .replace('贺州 51.133', '示例联调环境')
+                    .replace('贺州51.133', '示例联调环境')
+                    .replace('51.133', '示例联调环境'))
         changes.append('public-example-environment')
     if re.search(r'(?<![0-9])203(?![0-9])', text):
         text = re.sub(r'(?<![0-9])203(?![0-9])', '远程开发机', text)
@@ -175,7 +237,8 @@ def plan(source, commit):
         raise ValueError('源仓库origin不符；未输出实际地址')
     if not re.fullmatch(r'[0-9a-f]{40}', commit) or git('rev-parse', commit + '^{commit}').decode().strip() != commit:
         raise ValueError('必须提供已有的完整提交SHA')
-    names = [n for n in git('ls-tree', '-r', '--name-only', '-z', commit, '--', *PREFIXES).decode().split('\0') if n]
+    raw_names = [n for n in git('ls-tree', '-r', '--name-only', '-z', commit, '--', *PREFIXES).decode().split('\0') if n]
+    names = [n for n in raw_names if not is_excluded_host_file(n)]
     if not names or any(not allowed_path(n) for n in names):
         raise ValueError('源目录出现未审阅的文件类型或子目录')
     included = set(names)

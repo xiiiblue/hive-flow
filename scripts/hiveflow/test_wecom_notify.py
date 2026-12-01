@@ -38,7 +38,65 @@ class NotifyTests(unittest.TestCase):
         path.chmod(0o600)
 
     def plan(self, text='第一段\n\n第二段', names=('示例成员甲',), delivery='example:notice:1'):
-        return notify.plan_notification(self.config, delivery, text, names)[0]
+        return notify.plan_notification(self.config, delivery, text, names, message_format='text')[0]
+
+    def test_release_receipt_only_exports_confirmed_hezhou_webhook_evidence(self):
+        config = {**self.config, 'repository': 'xiiiblue/hive-os', 'group': '照明智能运维系统'}
+        delivery = 'hezhou:deploy:20261117:' + 'a' * 40 + ':b3537dcb-4a17-4782-8a04-67760b8b80cc:start'
+        plan, _ = notify.plan_notification(config, delivery, '贺州开始公告', [])
+        with self.assertRaisesRegex(notify.NoticeError, 'RELEASE_RECEIPT_NOT_CONFIRMED'):
+            notify.release_receipt(config, delivery)
+        with patch.object(notify, 'LIVE_TRANSPORTS_ENABLED', True):
+            notify.send_notification(config, plan, lambda *_: {'status': 'wecom_ack', 'http_status': 200, 'errcode': 0})
+        receipt = notify.release_receipt(config, delivery)
+        self.assertEqual(receipt['requestSHA256'], plan['requestSHA256'])
+        self.assertEqual(receipt['status'], 'wecom_ack')
+        self.assertNotIn('webhook', receipt)
+        self.assertNotIn('text', receipt)
+        with self.assertRaisesRegex(notify.NoticeError, 'RELEASE_RECEIPT_ROUTE_INVALID'):
+            notify.release_receipt(self.config, delivery)
+
+    def test_markdown_keeps_layout_and_uses_verified_inline_mentions(self):
+        text = '# 排查结果\n\n**尚未修复**\n\n> 保留真实换行\n\n`localStorage`'
+        plan, _ = notify.plan_notification(self.config, 'example:markdown', text,
+                                           ['示例成员乙', '示例成员甲'], message_format='markdown')
+        self.assertEqual(json.loads(plan['request']), {'msgtype': 'markdown', 'markdown': {
+            'content': '<@member-a> <@member-b>\n\n' + text}})
+        self.assertNotIn('member-a', json.dumps(notify.public_result(plan, 'not_found')))
+        self.assertEqual(notify.send_notification(self.config, plan, lambda *_: {'status': 'wecom_ack'})['status'], 'wecom_ack')
+        again, _ = notify.plan_notification(self.config, 'example:markdown', text,
+                                            ['示例成员乙', '示例成员甲'])
+        self.assertEqual(again['request'], plan['request'])
+        self.assertFalse(notify.send_notification(self.config, again, lambda *_: self.fail('must not resend'))['submitted'])
+        with self.assertRaisesRegex(notify.NoticeError, 'DELIVERY_REQUEST_CONFLICT'):
+            notify.plan_notification(self.config, 'example:markdown', text,
+                                     ['示例成员乙', '示例成员甲'], message_format='text')
+
+    def test_markdown_limit_includes_mentions_and_rejects_unverified_mentions(self):
+        notify.message_payload('x' * 4096, [], 'markdown')
+        for text, ids in [('x' * 4097, []), ('x' * 4096, ['member-a']),
+                          ('<@unverified>', []), ('<@all>', []), ('正文', ['member><@all']), ('正文', ['all'])]:
+            with self.assertRaises(notify.NoticeError):
+                notify.message_payload(text, ids, 'markdown')
+        plan, _ = notify.plan_notification(self.config, 'example:long', '字' * 1000, [], message_format='markdown')
+        self.assertEqual(plan['message_format'], 'markdown')
+        self.write(self.source, [{'name': '示例成员甲', 'userid': 'all'}])
+        with self.assertRaisesRegex(notify.NoticeError, 'MEMBER_ID_INVALID'):
+            notify.plan_notification(self.config, 'example:reserved-all', '正文', ['示例成员甲'])
+
+    def test_old_text_record_without_format_is_not_replayed(self):
+        plan = self.plan()
+        notify.send_notification(self.config, plan, lambda *_: {'status': 'wecom_ack'})
+        record = json.loads(plan['ledger_path'].read_text())
+        record.pop('message_format')
+        self.write(plan['ledger_path'], record)
+        again, _ = notify.plan_notification(self.config, plan['deliveryId'], plan['text'], ['示例成员甲'])
+        self.assertEqual(again['request'], plan['request'])
+        self.assertFalse(notify.send_notification(self.config, again, lambda *_: self.fail('must not resend'))['submitted'])
+
+    def test_new_notice_defaults_to_markdown(self):
+        plan, _ = notify.plan_notification(self.config, 'example:new-default', '**新通知**', [])
+        self.assertEqual(json.loads(plan['request']), {'msgtype': 'markdown', 'markdown': {'content': '**新通知**'}})
 
     def test_exact_payload_and_local_cache_avoid_second_source_lookup(self):
         plan = self.plan()
@@ -139,6 +197,18 @@ class NotifyTests(unittest.TestCase):
             self.assertFalse(notify.send_notification(self.config, plan)['submitted'])
         self.assertFalse(plan['ledger_path'].exists())
 
+    def test_existing_receipt_with_group_cannot_be_reported_under_different_group(self):
+        plan = self.plan(names=())
+        notify.send_notification(self.config, plan, lambda *_: {'status': 'wecom_ack'})
+        changed = {**self.config, 'group': '其他示例群'}
+        with self.assertRaisesRegex(notify.NoticeError, 'DELIVERY_REQUEST_CONFLICT'):
+            notify.notification_status(changed, plan['deliveryId'])
+        with self.assertRaisesRegex(notify.NoticeError, 'DELIVERY_REQUEST_CONFLICT'):
+            notify.plan_notification(changed, plan['deliveryId'], plan['text'])
+        with self.assertRaisesRegex(notify.NoticeError, 'DELIVERY_REQUEST_CONFLICT'):
+            notify.send_notification(changed, {**plan, 'group': changed['group']},
+                                     lambda *_: self.fail('不能向其他群发送'))
+
     def test_status_does_not_resolve_members_or_call_webhook(self):
         plan = self.plan()
         notify.send_notification(self.config, plan, lambda *_: {'status': 'wecom_ack'})
@@ -167,12 +237,15 @@ class NotifyTests(unittest.TestCase):
     @patch.object(notify, 'LIVE_TRANSPORTS_ENABLED', True)
     def test_changed_approved_hash_refuses_before_sending(self):
         text = self.root/'message.txt';text.write_text('变更后的正文')
-        with patch.object(notify, 'post_webhook', side_effect=AssertionError('no HTTP')):
-            with contextlib.redirect_stderr(io.StringIO()) as error:
-                status = notify.main(['send', '--config', str(self.profile), '--delivery-id', 'example:changed',
-                                      '--text-file', str(text), '--expected-sha256', '0'*64])
-        self.assertEqual(status, 2)
-        self.assertEqual(json.loads(error.getvalue())['error'], 'APPROVED_REQUEST_CHANGED')
+        for expected in ('0'*64, ''):
+            with self.subTest(expected=expected):
+                with patch.object(notify, 'post_webhook') as sender, contextlib.redirect_stderr(io.StringIO()) as error:
+                    status = notify.main(['send', '--config', str(self.profile), '--delivery-id', 'example:changed',
+                                          '--text-file', str(text), '--expected-sha256', expected])
+                self.assertEqual(status, 2)
+                self.assertEqual(json.loads(error.getvalue())['error'], 'APPROVED_REQUEST_CHANGED')
+                sender.assert_not_called()
+                self.assertEqual(notify.notification_status(self.config, 'example:changed')['status'], 'not_found')
 
     def test_bad_permissions_symlinks_and_invalid_webhooks_are_rejected(self):
         self.profile.chmod(0o644)

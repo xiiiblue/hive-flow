@@ -160,7 +160,7 @@ def managed_sync_source(issue, boundary, now, actor, evidence):
         'id', 'repository', 'path', 'head_branch', 'head_sha', 'status', 'conclusion', 'event', 'html_url'},
         'managed sync workflow fields')
     require(type(run['id']) is int and run['id'] > 0
-            and run['repository'] == REPOSITORY and run['path'] == '.github/workflows/issue-sync.yml'
+            and run['repository'] == REPOSITORY and run['path'] == '.github/workflows/bug-sync.yml'
             and run['head_branch'] == 'main' and run['event'] in ('push', 'workflow_dispatch')
             and run['status'] == 'completed' and run['conclusion'] == 'success'
             and type(run['head_sha']) is str and re.fullmatch('[0-9a-f]{40}', run['head_sha'])

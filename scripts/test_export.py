@@ -63,6 +63,9 @@ class ExportTests(unittest.TestCase):
     def test_public_notifications_disable_live_http_and_member_ssh(self):
         from unittest.mock import patch
         root = Path(__file__).resolve().parents[1]
+        sys.path.insert(0, str(root / 'scripts/hiveflow'))
+        self.addCleanup(sys.path.pop, 0)
+        self.assertIn(b'LIVE_TRANSPORTS_ENABLED = False', (root / 'scripts/hiveflow/queenbee_transport.py').read_bytes())
         name = 'scripts/hiveflow/wecom_notify.py'
         raw = (root/name).read_bytes()
         self.assertIn(b'LIVE_TRANSPORTS_ENABLED = False', raw)

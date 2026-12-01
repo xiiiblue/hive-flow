@@ -26,6 +26,8 @@ jobs:
       - run: python3 -B scripts/hiveflow/test_adoption_record.py
       - run: python3 -B scripts/hiveflow/test_adopted_issue.py
       - run: python3 -B scripts/hiveflow/test_execution_control.py
+      - run: python3 -B scripts/hiveflow/test_main_baseline.py
+      - run: python3 -B scripts/hiveflow/test_wecom_notify.py
       - run: python3 -B scripts/hiveflow/test_migration.py
       - run: python3 -B scripts/test_export.py
       - run: git diff --check

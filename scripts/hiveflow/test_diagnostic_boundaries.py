@@ -131,7 +131,7 @@ class DiagnosticBoundaryTests(unittest.TestCase):
         self.assertIn('环境查询与部署边界', manifest['scenarios']['intake']['docs/06-自动化/HFL-008-工具接入与使用边界.md'])
         # Issue-only review route has no new diagnostic rule or tool target.
         self.assertNotIn('docs/06-自动化/HFL-008-工具接入与使用边界.md', manifest['scenarios']['review'])
-        acceptance = (ROOT / 'docs/06-自动化/HFL-012-检查与验收清单.md').read_text()
+        acceptance = (ROOT / 'docs/06-自动化/HFL-016-文档维护规则.md').read_text()
         self.assertIn('现场排查边界案例', acceptance)
         self.assertIn('不计为实际风险判定器或平台L层验收', acceptance)
 

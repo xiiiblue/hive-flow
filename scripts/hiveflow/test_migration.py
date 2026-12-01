@@ -9,6 +9,7 @@ from test_spec_loading import validate_manifest
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / 'docs/06-自动化'
+ARCHIVE = ROOT / 'docs/22-历史基线材料/HiveFlow历史归档'
 PUBLIC_LICENSE_URL = 'https://github.com/xiiiblue/hive-flow/blob/main/LICENSE'
 
 
@@ -21,7 +22,9 @@ def retired_runtime_links(text):
 
 class MigrationTests(unittest.TestCase):
     def test_complete_source_inventory_and_targets(self):
-        data = json.loads((DOCS / 'migration-map.json').read_text())
+        if not (ARCHIVE / 'migration-map.json').exists():
+            self.skipTest('public export omits upstream archive directory')
+        data = json.loads((ARCHIVE / 'migration-map.json').read_text())
         self.assertEqual(data['sourceMain'], '787f21ef950e0352138677e9e9643c61f4da5af0')
         self.assertEqual(data['sourceCandidate'], '533853c05de617b3eaf0539c0bd616b527031de1')
         self.assertEqual(data['targetRepository'], 'xiiiblue/hive-os')
@@ -34,14 +37,20 @@ class MigrationTests(unittest.TestCase):
             with self.subTest(source=row['source']):
                 self.assertRegex(row['sourceSHA256'], r'^[0-9a-f]{64}$')
                 self.assertRegex(row['migrationTargetSHA256'], r'^[0-9a-f]{64}$')
-                target=ROOT / row['target']
-                self.assertTrue(target.is_file())
-                self.assertFalse(target.is_symlink())
-                self.assertTrue(target.resolve().is_relative_to(ROOT))
+                target = ROOT / row['target']
                 if target.name.startswith('HFL-'):
-                    # 原迁入摘要继续指向改名前的字节，不被当前正文摘要替换。
+                    # 原迁入摘要继续指向改名前的字节，不被当前正文摘要替换；
+                    # 后续精简重组中已归档或合并的文档允许不再保留于 docs/06-自动化/。
                     self.assertEqual(row['migrationTargetPath'],
                                      'docs/06-自动化/' + PurePosixPath(row['source']).name)
+                    if target.exists():
+                        self.assertTrue(target.is_file())
+                        self.assertFalse(target.is_symlink())
+                        self.assertTrue(target.resolve().is_relative_to(ROOT))
+                else:
+                    self.assertTrue(target.is_file())
+                    self.assertFalse(target.is_symlink())
+                    self.assertTrue(target.resolve().is_relative_to(ROOT))
 
     def test_numbered_docs_and_readable_index(self):
         index = (DOCS / 'README.md').read_text()
@@ -63,14 +72,24 @@ class MigrationTests(unittest.TestCase):
                          exceptions)
 
     def test_runtime_status_has_dated_evidence_and_no_manifest_expansion(self):
-        status = DOCS / 'HFL-019-接入与验收记录.md'
+        local_status = (DOCS / 'HFL-022-Hermes接入与双机协作.md').read_text()
+        self.assertIn('## 当前能力与验收状态总表', local_status)
+        manifest = json.loads((DOCS / 'spec-manifest.json').read_text())
+        for scenario in ('intake', 'review', 'delivery'):
+            self.assertNotIn('docs/06-自动化/HFL-019-接入与验收记录.md', validate_manifest(manifest, scenario))
+        if not (ARCHIVE / 'HFL-019-接入与验收记录.md').exists():
+            return
+        status = ARCHIVE / 'HFL-019-接入与验收记录.md'
         text = status.read_text()
         self.assertIn('资料核对日期：2026-10-20', text)
         self.assertIn('9a581522c40ca0e4e5ffa2bcab57959b0e733df9', text)
         self.assertIn('不能把资料核对日期当成现场验收日期', text)
+        local_status = (DOCS / 'HFL-022-Hermes接入与双机协作.md').read_text()
+        self.assertIn('## 当前能力与验收状态总表', local_status)
         manifest = json.loads((DOCS / 'spec-manifest.json').read_text())
         for scenario in ('intake', 'review', 'delivery'):
             self.assertNotIn(str(status.relative_to(ROOT)), validate_manifest(manifest, scenario))
+            self.assertNotIn('docs/06-自动化/HFL-019-接入与验收记录.md', validate_manifest(manifest, scenario))
 
     def test_manifest_same_repository_and_narrow_scenarios(self):
         manifest=json.loads((DOCS / 'spec-manifest.json').read_text())

@@ -8,10 +8,13 @@ from pathlib import Path, PurePosixPath
 
 REPO = 'xiiiblue/hive-os'
 MANIFEST = 'docs/06-自动化/spec-manifest.json'
-COMMON = {'docs/06-自动化/HFL-001-规范加载入口.md', 'docs/06-自动化/HFL-002-规范加载规则.md', MANIFEST}
+COMMON = {'docs/06-自动化/HFL-001-规范加载入口.md',
+          'docs/06-自动化/HFL-022-Hermes接入与双机协作.md', MANIFEST}
+V2_LEGACY_COMMON = COMMON | {'docs/06-自动化/HFL-002-规范加载规则.md'}
+LEGACY_COMMON = V2_LEGACY_COMMON - {'docs/06-自动化/HFL-022-Hermes接入与双机协作.md'}
 RETIRED_ENTRIES = {
     'docs/06-自动化/SPEC_ENTRY.md': 'docs/06-自动化/HFL-001-规范加载入口.md',
-    'docs/06-自动化/SPEC_LOADING.md': 'docs/06-自动化/HFL-002-规范加载规则.md',
+    'docs/06-自动化/SPEC_LOADING.md': 'docs/06-自动化/HFL-001-规范加载入口.md',
 }
 SCENARIOS = {'intake', 'review', 'delivery'}
 
@@ -34,7 +37,8 @@ def validate_manifest(manifest, scenario, phase=None):
     require(type(manifest['schema_version']) is int and manifest['schema_version'] in (1, 2), 'schema')
     require(manifest['repo'] == REPO, 'repo')
     require(set(manifest['scenarios']) == SCENARIOS and scenario in SCENARIOS, 'scenario')
-    require(set(manifest['common']) == COMMON, 'common files')
+    # 兼容HFL-002并入HFL-001及HFL-022移入公共集之前的固定清单；不向历史版本注入当前规则。
+    require(set(manifest['common']) in (COMMON, V2_LEGACY_COMMON, LEGACY_COMMON), 'common files')
     phases = manifest.get('phases', {})
     require(type(phases) is dict and set(phases) <= {'automation', 'notify', 'handoff', 'legacy_adoptions', 'legacy_receipt', 'cloud_source'}, 'phase names')
     require(phase is None or phase in phases and (scenario == 'delivery' or phase == 'notify' or scenario == 'intake' and phase == 'cloud_source'), 'phase')
@@ -117,8 +121,9 @@ def load(area, metadata, scenario, cache=None, fault=None, conflict=False, phase
         if cache is not None:
             require(cache['digests'][path] == digest(data), 'cache integrity')
         text = data.decode('utf-8')
-        headings = re.findall(r'^#{1,6} (.+)$', text, re.M)
-        require(sections == ['*'] or all(s in headings for s in sections), 'missing section')
+        if sections != ['*']:
+            titles = {title for _, _, title in heading_rows(text.splitlines())}
+            require(all(s in titles for s in sections), 'missing section')
         contents[path] = data
         receipts.append({'sha': sha, 'path': path, 'sections': sections, 'sha256': digest(data),
                          'source': 'cache' if cache is not None else 'fixed_sha_git_show', 'result': 'complete'})
@@ -126,17 +131,36 @@ def load(area, metadata, scenario, cache=None, fault=None, conflict=False, phase
             'receipts': receipts, 'load_result': 'success', 'event_result': 'unprocessed'}
 
 
+def heading_rows(lines):
+    """只识别正文标题，代码围栏内的示例不参与章节选择。"""
+    fence = ''
+    for index, line in enumerate(lines):
+        line = line.rstrip('\r\n')
+        marker = re.fullmatch(r' {0,3}(`{3,}|~{3,})(.*)', line)
+        if fence:
+            if (marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence)
+                    and not marker[2].strip()):
+                fence = ''
+            continue
+        if marker and (marker[1][0] == '~' or '`' not in marker[2]):
+            fence = marker[1]
+            continue
+        heading = re.fullmatch(r'(#{1,6}) (.+)', line)
+        if heading:
+            yield index, len(heading[1]), heading[2]
+
+
 def selected_text(text, sections):
     if sections == ['*']:
         return text
     lines = text.splitlines(keepends=True)
+    headings = list(heading_rows(lines))
     output = []
     for title in sections:
-        matches = [i for i, line in enumerate(lines) if re.fullmatch(r'#{1,6} ' + re.escape(title) + r'\n?', line)]
+        matches = [(index, level) for index, level, name in headings if name == title]
         require(len(matches) == 1, 'section missing/duplicated')
-        start = matches[0]
-        level = len(lines[start]) - len(lines[start].lstrip('#'))
-        end = next((i for i in range(start + 1, len(lines)) if re.match(r'#{1,' + str(level) + r'} ', lines[i])), len(lines))
+        start, level = matches[0]
+        end = next((index for index, depth, _ in headings if index > start and depth <= level), len(lines))
         output.append(''.join(lines[start:end]))
     return '\n'.join(output)
 

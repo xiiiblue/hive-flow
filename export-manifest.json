@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repository": "xiiiblue/hive-os",
-  "commit": "81376639ffedf5ad8754ae856658779daebc4d34",
-  "exportedOn": "2026-11-01",
+  "commit": "7cfc29821e67a0427ca321fbc5ce6496cec908a0",
+  "exportedOn": "2026-12-01",
   "edition": "2.0",
   "includeRoots": [
     "docs/06-自动化/",
@@ -13,246 +13,156 @@
   "files": [
     {
       "path": "docs/06-自动化/AGENTS.md",
-      "sourceSHA256": "2d49584ed5b91ea6e373d1704e8d2548c9b16cb0b18f89d21043ba305ee6978e",
-      "exportSHA256": "51bd56d41ed439bab5128a4d9f0e42d71fe26bc6ca62470410d8b41622300117",
+      "sourceSHA256": "4f6493ad8f7be3ba09776b02857607dec576898317a9e7642f36fe51c4b7ce37",
+      "exportSHA256": "84b704a5829825269ebf9d577a681c0de6e90e838606497bc7bd9a1af558b70b",
       "adaptations": [
         "pinned-upstream-links"
       ]
     },
     {
       "path": "docs/06-自动化/HFL-001-规范加载入口.md",
-      "sourceSHA256": "f4f26f17a7cee99d7950d38d087f835282da1a8cbbe3bd12472f2d8cbb30266d",
-      "exportSHA256": "4da15aac33d22e609334457929672c145585758cb495983de977e4e1c1d1d264",
+      "sourceSHA256": "bd36bc44335688cc676d11a394f4c7647cffa054e904c8e520c7d721c4a38cfc",
+      "exportSHA256": "9f4a31cdec2949dca09cc8567f8a753a771b35bf06fd78c2bc0e516d307d88e4",
       "adaptations": [
         "pinned-upstream-links"
       ]
     },
     {
-      "path": "docs/06-自动化/HFL-002-规范加载规则.md",
-      "sourceSHA256": "10b26659109a6f19789308f22ca8139062a166fe8062c139c4b83cf697f219bb",
-      "exportSHA256": "10b26659109a6f19789308f22ca8139062a166fe8062c139c4b83cf697f219bb",
-      "adaptations": []
-    },
-    {
       "path": "docs/06-自动化/HFL-003-协作流程与授权.md",
-      "sourceSHA256": "2a0e65192a673ab10baa7cf9bdc2187cf494828a89c14235c283e4dab092c54d",
-      "exportSHA256": "463470a0f617d485856d899b5d5d1168ec9549452d147f45e221c632c040933a",
+      "sourceSHA256": "e44c177918c9d50ce573fd152c1641241ee51d522f7a3d339a87447c7e3d79dc",
+      "exportSHA256": "572545e5489b6bc84db3fcb810c9ad10f359f6883427330df00ecc8da6a7abf6",
       "adaptations": [
         "pinned-upstream-links",
-        "public-example-environment",
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/06-自动化/HFL-004-群反馈处理规则.md",
-      "sourceSHA256": "ee784b0fd348af5176127f2d496aa6430622e5b9455ef08b59951a92b8427979",
-      "exportSHA256": "28c2c9f6781754cabb7c3ef8dc40a31248c57510380b96e68d721d25a51462c7",
-      "adaptations": [
-        "public-environment-alias"
-      ]
-    },
-    {
-      "path": "docs/06-自动化/HFL-005-事项状态与收尾.md",
-      "sourceSHA256": "91e54ced12460465b5d96ff1a7919aecdf7552ec200b78a99ddac1a051ee22c9",
-      "exportSHA256": "91e54ced12460465b5d96ff1a7919aecdf7552ec200b78a99ddac1a051ee22c9",
+      "sourceSHA256": "ebfc143ed0438c9501414eef697d3d22239688a650f4a42be1a38ba5f859a219",
+      "exportSHA256": "ebfc143ed0438c9501414eef697d3d22239688a650f4a42be1a38ba5f859a219",
       "adaptations": []
     },
     {
-      "path": "docs/06-自动化/HFL-006-研发交付与原群回执.md",
-      "sourceSHA256": "ad92a6abc9c72a5eda5fcbe5253596a64db5a38f7fc4ad2718a3a8be77e71f80",
-      "exportSHA256": "371ffdccbcb93bae0008a359d4f040bc89d96751c30783666fbb2679d130e445",
+      "path": "docs/06-自动化/HFL-005-事项状态与收尾.md",
+      "sourceSHA256": "5918410d27ab9cfa0d3571c01efc5ca6e31aa87cf279c32a55d46be166863e17",
+      "exportSHA256": "0303b26a47d93cc53af3f9658723f2dc973fd6ef052bd80b38adbf3d5f1a9a1c",
       "adaptations": [
-        "public-example-environment",
-        "public-environment-alias"
+        "pinned-upstream-links"
       ]
     },
     {
-      "path": "docs/06-自动化/HFL-007-HTTP回执接口.md",
-      "sourceSHA256": "03819203ea6c09c793efb683da2f0ae6672cac89221e08bc9b5406655d0efa27",
-      "exportSHA256": "4612b2c0fcb7ee0ed9e85a9df6157c74a530c9b672a738e90efaa2cbfc7422c4",
-      "adaptations": [
-        "pinned-upstream-links",
-        "public-example-environment",
-        "public-environment-alias"
-      ]
+      "path": "docs/06-自动化/HFL-006-研发交付与原群回执.md",
+      "sourceSHA256": "ce2bfa81c47e39a2102e9a1a31a23faa21d6f69fcd70e47859f261937eb9db52",
+      "exportSHA256": "ce2bfa81c47e39a2102e9a1a31a23faa21d6f69fcd70e47859f261937eb9db52",
+      "adaptations": []
     },
     {
       "path": "docs/06-自动化/HFL-008-工具接入与使用边界.md",
-      "sourceSHA256": "59804f290fa4b76ac3fe326746eb9da1b5494e2b12910624d455ebc0d47b8a01",
-      "exportSHA256": "ee60d6decffc62ec2791898b22b405ba68e035f8c9ddc674afbb72a295bdcfee",
+      "sourceSHA256": "47f986c763391efdd5f0f3e7115eb072a6a74f0de2bb5c3de15bc352c820f382",
+      "exportSHA256": "1d4c5ab318345caa0267c6664ec9ccc37cec128667d159bb96accd732fb1fc2d",
       "adaptations": [
-        "public-environment-alias"
+        "pinned-upstream-links"
       ]
     },
     {
       "path": "docs/06-自动化/HFL-009-原生自动化任务模板.md",
-      "sourceSHA256": "5e4b9e33f80139037b9dc3803d872da0c15eec55328dbd6ae6965701349def6a",
-      "exportSHA256": "e03bd11747a74e8a28782c75d75b0b9644c934aee924b364eb63c5ef6ff9c12a",
-      "adaptations": [
-        "public-environment-alias"
-      ]
-    },
-    {
-      "path": "docs/06-自动化/HFL-010-采纳记录与任务认领.md",
-      "sourceSHA256": "cccd0cfdd3494c58c675b2b18d673a8572729476e878a7cc8873d6c23fbbca32",
-      "exportSHA256": "cccd0cfdd3494c58c675b2b18d673a8572729476e878a7cc8873d6c23fbbca32",
+      "sourceSHA256": "279db40c90377c76e7d94aee354afb22261832f2d0511386ab5cbb48531876b1",
+      "exportSHA256": "279db40c90377c76e7d94aee354afb22261832f2d0511386ab5cbb48531876b1",
       "adaptations": []
-    },
-    {
-      "path": "docs/06-自动化/HFL-011-源码快照与只读检索.md",
-      "sourceSHA256": "04af82258dada66449956488678ab3fde8a098b6895be9d1cd4453c578562fb4",
-      "exportSHA256": "04af82258dada66449956488678ab3fde8a098b6895be9d1cd4453c578562fb4",
-      "adaptations": []
-    },
-    {
-      "path": "docs/06-自动化/HFL-012-检查与验收清单.md",
-      "sourceSHA256": "47d4b68266a65e11315b24db6e06d08e80ab46d43962b6857dc44740781ea007",
-      "exportSHA256": "3f6720b16ac4bfd9ace4487828ca237403b0ce356e77377f9916cd7c376dd17b",
-      "adaptations": [
-        "public-example-environment",
-        "public-environment-alias"
-      ]
-    },
-    {
-      "path": "docs/06-自动化/HFL-013-接入准备与离线演练.md",
-      "sourceSHA256": "2f69cbdd9ed4430189b26ae0d32b82204584e078ecbcc24fc4ff874cd41ccf46",
-      "exportSHA256": "a87efdd1d7871defdaef20d02b1a2e8a94f5bc39b7b6bab6a6245fd4e6ff7bbf",
-      "adaptations": [
-        "public-environment-alias"
-      ]
-    },
-    {
-      "path": "docs/06-自动化/HFL-014-群用户使用指南.md",
-      "sourceSHA256": "e019758f76794bafdfd874805983e037cd98427b730667603817b4049b1d2006",
-      "exportSHA256": "e019758f76794bafdfd874805983e037cd98427b730667603817b4049b1d2006",
-      "adaptations": []
-    },
-    {
-      "path": "docs/06-自动化/HFL-015-沟通与任务指令示例.md",
-      "sourceSHA256": "ae86331ff12180fd38d8db46a35064291d83ae6cbcdc139f5a2f9893c77c6b2c",
-      "exportSHA256": "8183de685e87aad4d29ddb49e10f7b9c1d892e5b9330a0af1c5f2229f7ab8519",
-      "adaptations": [
-        "public-example-environment",
-        "public-environment-alias"
-      ]
     },
     {
       "path": "docs/06-自动化/HFL-016-文档维护规则.md",
-      "sourceSHA256": "11fe1ff30bda5213a60b25263a795cffe4b5f280f5e2ced84af0e2bacc766933",
-      "exportSHA256": "11fe1ff30bda5213a60b25263a795cffe4b5f280f5e2ced84af0e2bacc766933",
-      "adaptations": []
-    },
-    {
-      "path": "docs/06-自动化/HFL-017-安全与隐私规则.md",
-      "sourceSHA256": "fbdb8c9ffdd8e672a26a242f1eedeb511f96c7a9418e142e597eca52bcb370a1",
-      "exportSHA256": "fbdb8c9ffdd8e672a26a242f1eedeb511f96c7a9418e142e597eca52bcb370a1",
-      "adaptations": []
-    },
-    {
-      "path": "docs/06-自动化/HFL-018-来源迁移与路径对照.md",
-      "sourceSHA256": "db6ab3cf9c583a1f0359172197f2c2e3ee405e5d9b8caa1e5f09d63e0d1f74e9",
-      "exportSHA256": "db6ab3cf9c583a1f0359172197f2c2e3ee405e5d9b8caa1e5f09d63e0d1f74e9",
-      "adaptations": []
-    },
-    {
-      "path": "docs/06-自动化/HFL-019-接入与验收记录.md",
-      "sourceSHA256": "a8dbc24bf8be3b5a33b5980db81fe6ffa6d274137ab3a1a4151b49ff5d403359",
-      "exportSHA256": "bddc5aeb043e9f365e6b12aa8ae04f64034972707b31a8c5c98a02efa03790de",
+      "sourceSHA256": "10c852d8c46ab275cc05094988939d3b020f589d2f8ab54a5eb611c8a86ad2a7",
+      "exportSHA256": "5342a97611144b608c7a0527a0b9ff1599d365e5a7b94a06471a6f64afa8e7af",
       "adaptations": [
-        "public-example-environment",
+        "pinned-upstream-links"
+      ]
+    },
+    {
+      "path": "docs/06-自动化/HFL-021-执行占用与接棒.md",
+      "sourceSHA256": "37d88951c5308f5204074361b2a4853349d8b2a614b58f56ee9558bcee16c09b",
+      "exportSHA256": "66e0f8407544cf056f9e3925a513ef939afbdd81bfbf95d699306ea2157e5c95",
+      "adaptations": [
         "public-environment-alias"
       ]
     },
     {
-      "path": "docs/06-自动化/HFL-020-通用采纳选单与逐单执行.md",
-      "sourceSHA256": "bf8acdaf1b42151e0e5858f82ac951185c2812bd021bc3cdb37029d377ec5507",
-      "exportSHA256": "bf8acdaf1b42151e0e5858f82ac951185c2812bd021bc3cdb37029d377ec5507",
-      "adaptations": []
-    },
-    {
-      "path": "docs/06-自动化/HFL-021-执行占用与接棒.md",
-      "sourceSHA256": "9b1bd44a8808a53c58d38faa58975eaba42900484c837cfa52aa5d540194d552",
-      "exportSHA256": "9b1bd44a8808a53c58d38faa58975eaba42900484c837cfa52aa5d540194d552",
-      "adaptations": []
-    },
-    {
       "path": "docs/06-自动化/HFL-022-Hermes接入与双机协作.md",
-      "sourceSHA256": "a01616e7632dde88472c4f0cb41af89c22f6b50ca831645a2b76ac1f17cd0440",
-      "exportSHA256": "58bd993ee9279b1fe6fe64941c49536025c53b61c0b021a985ce578f2cab4d4f",
+      "sourceSHA256": "a8ee99486ba8fb8e30d2bfad72a4ae857dd9cabc5960ea9b69fdc07d85ee9956",
+      "exportSHA256": "0a5a2e76b06afa3bd9c29dc680387ff94232bf6d94df7f58e191e5bd91215620",
       "adaptations": [
+        "pinned-upstream-links",
+        "public-example-environment",
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/06-自动化/README.md",
-      "sourceSHA256": "039fb148ae17640e209312131d1c8268555b2389852ce5cb04f08086300c3a1d",
-      "exportSHA256": "f629f230b9c85405e06d382f2f9b4c121fad1257521f2c66a84b0a8c338e1f81",
+      "sourceSHA256": "97e50b7569d5055a33a9874045e1879aa3b2eeb3211498ed4295f02b8b1f8c05",
+      "exportSHA256": "1f9796ca2ff2a52dcd87d5fafbb789baddfe555717a93d5fad5ced1316f5d2eb",
       "adaptations": [
         "pinned-upstream-links",
         "export-context",
+        "public-example-environment",
         "public-environment-alias"
       ]
     },
     {
-      "path": "docs/06-自动化/migration-map.json",
-      "sourceSHA256": "82f827e712e675bc7fbca203c759c38e4ce09542c7723fdc6904104ef3e87f67",
-      "exportSHA256": "82f827e712e675bc7fbca203c759c38e4ce09542c7723fdc6904104ef3e87f67",
-      "adaptations": []
-    },
-    {
       "path": "docs/06-自动化/spec-manifest.json",
-      "sourceSHA256": "a537ca38a344f196da3cd0aff42f7ab5bc56fa73769574ed9f6cab322029f2c9",
-      "exportSHA256": "a537ca38a344f196da3cd0aff42f7ab5bc56fa73769574ed9f6cab322029f2c9",
+      "sourceSHA256": "b04b9d93743278a48bfab10f0bf04e31f4fd1c0d259f076ccdb74dc677dc5d97",
+      "exportSHA256": "b04b9d93743278a48bfab10f0bf04e31f4fd1c0d259f076ccdb74dc677dc5d97",
       "adaptations": []
     },
     {
       "path": "docs/11-手册/05-自动化手册/01-认识HiveFlow：把反馈、决定和交付连起来.md",
-      "sourceSHA256": "bb268f1bcce90634352c2eedc257fbb51a6f4fac63147310421d6e3bf4b25aad",
-      "exportSHA256": "731e7fc69d4371b919960e98c9f5d86308963eb2749d891e30654ae30c2257ee",
+      "sourceSHA256": "28fee54f4a11912789b4ee070b62231a4a19c1799543a150696dd043b4af8b3b",
+      "exportSHA256": "fc6dbecc62b439875360d2f285847770506455a768ef140f969f373170b0e13c",
       "adaptations": [
+        "pinned-upstream-links",
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/02-角色与工具：每个参与者负责什么.md",
-      "sourceSHA256": "7ec0f55d337e94573b2acdd32ca7cf080e8455108f3ee7db3086d155069c2856",
-      "exportSHA256": "88679ba003e5fabc861b74aa93e38d30a33db82a0d3d60af3bab9c98cb794822",
+      "sourceSHA256": "d7a834cde79de07a3304e9abc2c9da4c6757efa7a3df6dc369418999e9f8adb3",
+      "exportSHA256": "beaefa8f10c21a73ae6291b275656df371252b1e37e8100ce369e483db5d143b",
       "adaptations": [
+        "public-example-environment",
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/03-流程总览：一条反馈怎样走到交付.md",
-      "sourceSHA256": "51a98dff19f7e1ec7ba12993a9865174e097ddde2372b950c86f90b35e0b800e",
-      "exportSHA256": "c46eaa4a16c624f3a1f944c3d2eae9f9b62965a2c0464c1ac677ab38fce01a01",
+      "sourceSHA256": "6e9fe67bb75e319080f163268af72575503bf985a4c513d19bd679a052106fd8",
+      "exportSHA256": "ed919ad9ffeb218847a8f34eca8c06dcb565af1adf5281850fff4cce33f31e04",
       "adaptations": [
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/04-群里反馈：怎样提问、调查和登记.md",
-      "sourceSHA256": "35d8362d3d76083c946d0e15f128fccfae72f688537fc5f198b1e9bcc2a04b0e",
-      "exportSHA256": "35d8362d3d76083c946d0e15f128fccfae72f688537fc5f198b1e9bcc2a04b0e",
+      "sourceSHA256": "693e70d0201558bade848e5323bf2c30cec26702f4c62a5f2cce65f16bb4d1fb",
+      "exportSHA256": "693e70d0201558bade848e5323bf2c30cec26702f4c62a5f2cce65f16bb4d1fb",
       "adaptations": []
     },
     {
       "path": "docs/11-手册/05-自动化手册/05-采纳与授权：把值得做和可以做分开.md",
-      "sourceSHA256": "f9a71c6dcbeb0a5df1ff459f07a457be064b03a5418d5a6fab90c013e53ab8e8",
-      "exportSHA256": "840725c896ea869d0afc52da12e33f8c34ae45a8e512f169b346312a13eae750",
+      "sourceSHA256": "8a80ef84e7307dfc50ed5167cacd0770230a3d4250bf92d9f522e18423a541fc",
+      "exportSHA256": "dd6bde20de50acc69416635052b53b0e0d1e76f487a7262418d418d0518bd46d",
       "adaptations": [
-        "public-environment-alias"
+        "public-example-environment"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/06-事项状态：评审、进度和正式登记.md",
-      "sourceSHA256": "d1c1470e9186054e9b4b888808ebfb01042597a0e27aa99a487c31e8a59f8e72",
-      "exportSHA256": "d1c1470e9186054e9b4b888808ebfb01042597a0e27aa99a487c31e8a59f8e72",
+      "sourceSHA256": "1bb402de24fb096e3aea4d31c6f32f1d1491487d313fe44e07aecd480dac7501",
+      "exportSHA256": "1bb402de24fb096e3aea4d31c6f32f1d1491487d313fe44e07aecd480dac7501",
       "adaptations": []
     },
     {
       "path": "docs/11-手册/05-自动化手册/07-手动研发：选择PR待审或完整交付.md",
-      "sourceSHA256": "8fa0c004c7f003bcbb86072d7a5b125c33c4d4a43ce1e10942013138df59fc26",
-      "exportSHA256": "a0efde0dca4d558d12fc8d2af39a0002902419c82d089101f61076ce968dde4b",
+      "sourceSHA256": "244be8b91fb47125ee97c583a55e2ad2b6dd034dac855ac0eb650dec71e4aa10",
+      "exportSHA256": "66150fb05dd4910bd114dcfc3b743fc650221c3d772c405df885b1a9b5d2f60a",
       "adaptations": [
         "public-example-environment",
         "public-environment-alias"
@@ -260,66 +170,77 @@
     },
     {
       "path": "docs/11-手册/05-自动化手册/08-交付与回执：把结果带回原反馈者.md",
-      "sourceSHA256": "568aca83ec8e8a3e7cc7c0d6f58fc20c6c363f5b1b6f72ce5faf46482ac9527e",
-      "exportSHA256": "568aca83ec8e8a3e7cc7c0d6f58fc20c6c363f5b1b6f72ce5faf46482ac9527e",
-      "adaptations": []
+      "sourceSHA256": "3025ec058565e3fc420ad8c108c453bc9438f7a7093df252fbd8b95bcf209952",
+      "exportSHA256": "9576bcd15506aa9b725753e83b4d23256d1abe6254752c6914ad81eeeb58297c",
+      "adaptations": [
+        "pinned-upstream-links",
+        "public-example-environment"
+      ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/09-原生自动化：先配置范围，再选择新事项.md",
-      "sourceSHA256": "600d311d48f35e7be7b0b57b7923d7e60b031772f025cd3b1c3e4356673e35d5",
-      "exportSHA256": "600d311d48f35e7be7b0b57b7923d7e60b031772f025cd3b1c3e4356673e35d5",
-      "adaptations": []
+      "sourceSHA256": "27dd782fb5ebe51da71adbeac30f90eae4498bc55e57374138dae43290f9d2b1",
+      "exportSHA256": "e7f46a2c020e47e97f2ff5e61761aa14d5e86cfdf3a05d288d96b4993cdf99f8",
+      "adaptations": [
+        "public-environment-alias"
+      ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/10-采纳交接：记录、认领、撤销和恢复.md",
-      "sourceSHA256": "bb7ac04f2269b1a27d41ec1b335a981d83fbe9ca1655cc3d3f5b8444aa52a270",
-      "exportSHA256": "bb7ac04f2269b1a27d41ec1b335a981d83fbe9ca1655cc3d3f5b8444aa52a270",
-      "adaptations": []
+      "sourceSHA256": "c7af02565b1165216d41581c40ec83dfc936ed6c1054c8253e0774adedd6abe9",
+      "exportSHA256": "6f3a1c0ffc0d96aaf7741a202b42fa21539ad84e871997d4e558826d73d58e3e",
+      "adaptations": [
+        "pinned-upstream-links"
+      ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/11-调查与恢复：依据、隐私和未知结果.md",
-      "sourceSHA256": "3c1c53fb672dc5329c4349bdf394a3dc8f49147a5fed70a58f215b47f6bda35f",
-      "exportSHA256": "6b9a60be23f06262b79cce5101ac5808c0ead27d9cd22d960cf4bb1435e89807",
+      "sourceSHA256": "580d24ef6302eb029f6aeed9b1be983bed881173e69bcb01353eeb8c1c0621ca",
+      "exportSHA256": "b73259b32cc62c7c30ff3866e6c56541aeb030889d3fec9c64aacc35a6d0a56d",
       "adaptations": [
+        "pinned-upstream-links",
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/12-接入与验证：从离线演练到真实使用.md",
-      "sourceSHA256": "a1b4336510cd5521ea513aff7a9a8d25255d935361376f7b403cf54d23c61fa4",
-      "exportSHA256": "1e78d6e1026f29d8fd0449d0b9ef50fdff28e84e9a670646c3a381b154d31591",
+      "sourceSHA256": "f090a199a144f6589c58e184d4efa09e8257c55ae63c84b28495126a99d9ab20",
+      "exportSHA256": "4698e403625ead208f1b6684a39006fc30a3cec79aa1fdc2e4e820793272bd42",
       "adaptations": [
+        "pinned-upstream-links",
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/13-附录A：术语、状态和常见问题.md",
-      "sourceSHA256": "4a30dd9279a6cad31bc8faa4a4e704216d378e8427a89ad677acbe9143d3a2d7",
-      "exportSHA256": "293c9335be8dc9b804c27efc35c4ffa7a37663d0ca86a4416686797ab965d2ad",
+      "sourceSHA256": "4dd00a190287bc668ce68bb3288a6a5664036c972739c4fddbbf2f0a29a54690",
+      "exportSHA256": "ff04d193cb12b87bc60f819f890e5db3c680aebde88730c9d3b034dce41d3916",
       "adaptations": [
+        "pinned-upstream-links",
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/14-附录B：完整案例与对话示例.md",
-      "sourceSHA256": "cd5710b884b4dd6883dce54ef08894e447e3701902d824fdd0ed4c880544ac72",
-      "exportSHA256": "9a4b5d063951800a50a856d9e9f6daf75d5f1c7887f9106b12069d6e369f5485",
+      "sourceSHA256": "efaa5bbf192f16d2a01fae6f999a4360b704eac2548039fb0d5278633c0ecfce",
+      "exportSHA256": "5e62e226f615329cf31c845e6d00abf232e7d55b261f15c7e40e1dab65e76650",
       "adaptations": [
-        "public-environment-alias"
+        "public-example-environment"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/15-附录C：网站取材与内容维护.md",
-      "sourceSHA256": "06e4143769b6f77c32745111d9e32d3ceb5890d25d8e3ecdc33b4dcee6c1d5d7",
-      "exportSHA256": "b610fd728e2b82d8b17d4379fadc5b53d5ce5b5d04c76e617120258d9b026a3d",
+      "sourceSHA256": "804f5d7061488bdf473af3cbf7249751bd275a7ce8ddf745db1b6c41cb5c5261",
+      "exportSHA256": "7eb32101caab664a105a0bf61458dbd0cd90b560cb27a5315e219b093557a512",
       "adaptations": [
+        "pinned-upstream-links",
         "public-environment-alias"
       ]
     },
     {
       "path": "docs/11-手册/05-自动化手册/README.md",
-      "sourceSHA256": "d3dcc0e27f5ea9b2a7a9a13fb367dbebea7edae1af027ec2818338bfabd46ddd",
-      "exportSHA256": "1bdf5334e0b5fe7274cf75abb34ae8de25724fdcfd213814a47d53bbabbf5554",
+      "sourceSHA256": "551196c1058a70a8e292861dfd519a9bff64c4ca0d9049678dd8fdc362615886",
+      "exportSHA256": "7b97c8d9a28a1518079ed62f75c0484fe050189c38116196eed7b5861fc6072e",
       "adaptations": [
         "pinned-upstream-links",
         "public-environment-alias"
@@ -333,8 +254,8 @@
     },
     {
       "path": "scripts/hiveflow/adopted_issue.py",
-      "sourceSHA256": "949eef8846cdb2c31fcc41ff133290720cb8fe06567cf5eac9c69898912fc569",
-      "exportSHA256": "949eef8846cdb2c31fcc41ff133290720cb8fe06567cf5eac9c69898912fc569",
+      "sourceSHA256": "4fbd03598e96f84c47d89b614e200d2cc4ba12c18bd2859c933ad8d34699f9e5",
+      "exportSHA256": "4fbd03598e96f84c47d89b614e200d2cc4ba12c18bd2859c933ad8d34699f9e5",
       "adaptations": []
     },
     {
@@ -359,8 +280,20 @@
     },
     {
       "path": "scripts/hiveflow/execution_control.py",
-      "sourceSHA256": "d6ce980df5953c17d535794cb1e76dacad7ddc56a2140d722ce37c49e2639f90",
-      "exportSHA256": "d6ce980df5953c17d535794cb1e76dacad7ddc56a2140d722ce37c49e2639f90",
+      "sourceSHA256": "4ef643dcba66108640277971e79cdbbb7a6f04795c30f12fe9f5a5aa6dd4e711",
+      "exportSHA256": "4ef643dcba66108640277971e79cdbbb7a6f04795c30f12fe9f5a5aa6dd4e711",
+      "adaptations": []
+    },
+    {
+      "path": "scripts/hiveflow/fixtures/spec-manifest-schema1.json",
+      "sourceSHA256": "479b6b08809c46b35df3bbe8ec949ee4a422c4166f2477d164da2538f8bba0b4",
+      "exportSHA256": "479b6b08809c46b35df3bbe8ec949ee4a422c4166f2477d164da2538f8bba0b4",
+      "adaptations": []
+    },
+    {
+      "path": "scripts/hiveflow/main_baseline.py",
+      "sourceSHA256": "1357e5086ab707345fdb71dfd6fd658ed43e371bb65a07475650cfe35ce8cd87",
+      "exportSHA256": "1357e5086ab707345fdb71dfd6fd658ed43e371bb65a07475650cfe35ce8cd87",
       "adaptations": []
     },
     {
@@ -370,6 +303,14 @@
       "adaptations": []
     },
     {
+      "path": "scripts/hiveflow/queenbee_transport.py",
+      "sourceSHA256": "1e671bce432a9498cc0b4955699119db3c3fb3ac6f72910e7355869eb00a55f4",
+      "exportSHA256": "17a9028c4e4601e71df4b5ecfc3d64dd8a694613291d923f20837823d5a42ccb",
+      "adaptations": [
+        "public-offline-notifications"
+      ]
+    },
+    {
       "path": "scripts/hiveflow/rehearse_offline.py",
       "sourceSHA256": "44c12b724014ad4ff9283fddc7d745338291ac0ae5c13c3b963b48beb72fdb62",
       "exportSHA256": "44c12b724014ad4ff9283fddc7d745338291ac0ae5c13c3b963b48beb72fdb62",
@@ -377,8 +318,8 @@
     },
     {
       "path": "scripts/hiveflow/source_evidence.py",
-      "sourceSHA256": "a69baa4dfca8c9b3e6d4b1f5b29fa15e85c0adc0e75a36d5c471232658fe5b8c",
-      "exportSHA256": "a69baa4dfca8c9b3e6d4b1f5b29fa15e85c0adc0e75a36d5c471232658fe5b8c",
+      "sourceSHA256": "684fbaff041c6b3f5af8a6a29cac6cbf1b372b418a1df8b21106835157dab7aa",
+      "exportSHA256": "684fbaff041c6b3f5af8a6a29cac6cbf1b372b418a1df8b21106835157dab7aa",
       "adaptations": []
     },
     {
@@ -389,14 +330,14 @@
     },
     {
       "path": "scripts/hiveflow/spec_loader.py",
-      "sourceSHA256": "893db3ff7e32d26b5c3e0a6b1d481de3dcf3c277787227b759fb2d356fb864b5",
-      "exportSHA256": "893db3ff7e32d26b5c3e0a6b1d481de3dcf3c277787227b759fb2d356fb864b5",
+      "sourceSHA256": "5ec06ee420213465ffcbb1ff081879305f2fd2424e722dd9619fc75db12e716c",
+      "exportSHA256": "5ec06ee420213465ffcbb1ff081879305f2fd2424e722dd9619fc75db12e716c",
       "adaptations": []
     },
     {
       "path": "scripts/hiveflow/test_adopted_issue.py",
-      "sourceSHA256": "f96e2b41e198257c699675fe757cd1f4550dac1ee9031822d46f6c81569db9b8",
-      "exportSHA256": "f96e2b41e198257c699675fe757cd1f4550dac1ee9031822d46f6c81569db9b8",
+      "sourceSHA256": "d9b2aee643bf7dd601786b2f1a55fb466e8ad60a02e3396de8791059f617aab7",
+      "exportSHA256": "d9b2aee643bf7dd601786b2f1a55fb466e8ad60a02e3396de8791059f617aab7",
       "adaptations": []
     },
     {
@@ -413,24 +354,39 @@
     },
     {
       "path": "scripts/hiveflow/test_diagnostic_boundaries.py",
-      "sourceSHA256": "a9f9cb22d007b9dcf05d0d1d5029709edcf3d2d3f4842ca7c699ed843f47c7c0",
-      "exportSHA256": "a9f9cb22d007b9dcf05d0d1d5029709edcf3d2d3f4842ca7c699ed843f47c7c0",
+      "sourceSHA256": "5e458e2614916d68eaf558ab0277c7d0bc7a50771a36c6d1fe324bdca92e131a",
+      "exportSHA256": "5e458e2614916d68eaf558ab0277c7d0bc7a50771a36c6d1fe324bdca92e131a",
       "adaptations": []
     },
     {
       "path": "scripts/hiveflow/test_execution_control.py",
-      "sourceSHA256": "c5b70eb0f8b8210f4ac5eb257d2dc326aec40dc9282b0687cbfd53eb3508d6b3",
-      "exportSHA256": "af8571d748354f4922931214489c99aaf7b7d98fc7f160f4b5a5715f45c6ba61",
+      "sourceSHA256": "e4a7bba93ca1da0a88f32b48cc63a72bb741c3dacc1cd5384cc903acafe30749",
+      "exportSHA256": "6281d8bb0e8fc752e90cfc00d4765ea665f6868b344237d57a1e04b2d238fd25",
       "adaptations": [
         "public-synthetic-generator-test"
       ]
     },
     {
+      "path": "scripts/hiveflow/test_main_baseline.py",
+      "sourceSHA256": "4b3fc7dcba30d7c81cc7f795d839b2e9148b1259f8df29f4f8bfb528c6456b27",
+      "exportSHA256": "4b3fc7dcba30d7c81cc7f795d839b2e9148b1259f8df29f4f8bfb528c6456b27",
+      "adaptations": []
+    },
+    {
       "path": "scripts/hiveflow/test_migration.py",
-      "sourceSHA256": "12975c3d9b7a198afc75cf85432d1217cce27f14c7f0cb8c84801a388f842e05",
-      "exportSHA256": "431a71a0ed3531b6abd7e5a8febd8b7eb6a0e407ab30ccba937f8d6c1fee3769",
+      "sourceSHA256": "cd8c8281e837d094ba1f6f8aa41fa3b0542063faa03c8a1a120405c35df5985b",
+      "exportSHA256": "c6ceb3ac6c5ff29807f6435faa3ae64ca54694b1fdfc9d74aaf2437bb81fb134",
       "adaptations": [
-        "public-environment-alias-test"
+        "public-environment-alias-test",
+        "public-omit-upstream-archive-test"
+      ]
+    },
+    {
+      "path": "scripts/hiveflow/test_queenbee_transport.py",
+      "sourceSHA256": "f5a994a1936444550a6204b21c8614b3a6efccb78e1a72517611ca9fe8df2982",
+      "exportSHA256": "adecb8d9685c32dad912f9af7baac2b45e296a6d6555d788db6ba3447e100976",
+      "adaptations": [
+        "public-synthetic-notification-test"
       ]
     },
     {
@@ -441,16 +397,16 @@
     },
     {
       "path": "scripts/hiveflow/test_spec_loading.py",
-      "sourceSHA256": "c56e66c39ca357eb0b0207687dfa93acc7f0d70e76c5e387a446b90efff5201e",
-      "exportSHA256": "7ff6564dc084aeff61ce03e6631431b29ee60597dcbe252fd806c14787772a45",
+      "sourceSHA256": "d87cec12f240aadce473eea8053dcab3e9618419c6187e8dea1818cc046d78d7",
+      "exportSHA256": "c156a34ff86ed60de5fc1c36ad85831809ff1b5c1cbb5b26787fe378e790b58d",
       "adaptations": [
         "pinned-entry-test-links"
       ]
     },
     {
       "path": "scripts/hiveflow/test_wecom_notify.py",
-      "sourceSHA256": "5e819f5805428856c2cee0a5a74a51b25c7746b6d02e8dac093d68041eb89a10",
-      "exportSHA256": "5e551003783409c5b45a1096554ef773b8e61bb14b04afd546864e79794f8388",
+      "sourceSHA256": "486070646c05f78a1a9504515e232ee2af67c850d3b4c0b3dd577dc3feb6fd6d",
+      "exportSHA256": "a6e27a72ac3d67bf790339fc603f82237d3f1e6105665cc1d637a4e8c9f16962",
       "adaptations": [
         "public-synthetic-notification-test"
       ]
@@ -463,8 +419,8 @@
     },
     {
       "path": "scripts/hiveflow/wecom_notify.py",
-      "sourceSHA256": "57c3cb2310de41a380d0f0d34819e870b42e2d46bfcf1c3582c78de2d71bf61b",
-      "exportSHA256": "8bcac01c238f3abdc5203340c1688acb260a3fe86176d4c4fa236fc089d2bdf8",
+      "sourceSHA256": "07a2107f9d07e2f4fd4ccc4ed57fe52030ddaa781c7bb6dad91942d462a40b98",
+      "exportSHA256": "83db688d45f32a4ec0df40a1959baf54deff0db182d8849d0ac5a0af4177090c",
       "adaptations": [
         "public-offline-notifications"
       ]

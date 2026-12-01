@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def export_entry_path(link):
     path = link.split('#')[0]
     if '://' in path:
-        base = 'https://github.com/xiiiblue/hive-os/blob/81376639ffedf5ad8754ae856658779daebc4d34/'
+        base = 'https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/'
         require(path.startswith(base), 'export link has different source')
         path = path[len(base):]
         require('..' not in PurePosixPath(path).parts, 'export link leaves source')
@@ -42,11 +42,19 @@ def main():
     def test(name, operation, expected=None, blocked=False):
         try:
             result = operation()
-            require(not blocked and (expected is None or result == expected), 'unexpected result')
         except Blocked:
             if not blocked:
                 raise
+        else:
+            require(not blocked and (expected is None or result == expected), 'unexpected result')
         cases.append({'name': name, 'passed': True})
+
+    fenced = ('## 入口\n````markdown\n# 示例\n```\n## 入口\n````\n'
+              '~~~text\n# 只在围栏内\n```\n~~~~\n### 恢复\n查询原结果\n')
+    test('fenced_example_does_not_end_or_duplicate_section',
+         lambda: selected_text(fenced + '## 其它入口\n', ['入口']), fenced)
+    test('fenced_heading_cannot_supply_required_section',
+         lambda: selected_text(fenced, ['只在围栏内']), blocked=True)
 
     with tempfile.TemporaryDirectory(prefix='hiveflow-spec-contract-') as folder:
         area = Path(folder)
@@ -104,7 +112,9 @@ def main():
         test('intake_loads_binding_only', lambda:
              manifest['scenarios']['intake'].get('docs/06-自动化/HFL-006-研发交付与原群回执.md'), ['Hermes来源关联'])
         test('intake_excludes_execution_route', lambda:
-             not {'AGENTS.md', 'docs/06-自动化/HFL-003-协作流程与授权.md'} & set(validate_manifest(manifest, 'intake')), True)
+             'AGENTS.md' not in validate_manifest(manifest, 'intake')
+             and manifest['scenarios']['intake'].get('docs/06-自动化/HFL-003-协作流程与授权.md')
+             == ['企微本人认证例外'], True)
         binding_text = cache['contents']['docs/06-自动化/HFL-006-研发交付与原群回执.md'].decode().split('## Hermes来源关联\n', 1)[1].split('\n## ', 1)[0]
         test('intake_hermes_source_and_failure_contract', lambda:
              all(term in binding_text for term in ['真实原来源', '成功读回', '不再发送Slack source-bind',
@@ -118,26 +128,54 @@ def main():
         for phase in manifest['phases']:
             test('phase_' + phase, lambda p=phase: load(area, metadata, 'delivery', phase=p)['load_result'], 'success')
         test('base_delivery_excludes_notification_protocol', lambda:
-             'docs/06-自动化/HFL-007-HTTP回执接口.md' not in validate_manifest(manifest, 'delivery'), True)
+             'docs/06-自动化/HFL-006-研发交付与原群回执.md' not in validate_manifest(manifest, 'delivery'), True)
         for route in ('intake', 'review'):
             test(route + '_formal_receipt_loads_notify', lambda r=route:
                  load(area, metadata, r, phase='notify')['load_result'], 'success')
         notification = load(area, metadata, 'delivery', phase='notify')
         selected = validate_manifest(manifest, 'delivery', 'notify')
         receipt_path = 'docs/06-自动化/HFL-006-研发交付与原群回执.md'
-        webhook_path = 'docs/06-自动化/HFL-007-HTTP回执接口.md'
+        local_path = 'docs/06-自动化/HFL-022-Hermes接入与双机协作.md'
         receipt_text = selected_text(notification['contents'][receipt_path].decode(), selected[receipt_path])
-        webhook_text = selected_text(notification['contents'][webhook_path].decode(), selected[webhook_path])
+        local_text = selected_text(notification['contents'][local_path].decode(), selected[local_path])
         test('current_receipt_does_not_load_legacy_send', lambda:
              '## 选择单一通知路径' not in receipt_text and '## GitHub交付记录' in receipt_text
              and '即时答疑与正式回执' in receipt_text, True)
+        for route in sorted(SCENARIOS):
+            notification = load(area, metadata, route, phase='notify')
+            selected = validate_manifest(manifest, route, 'notify')
+            receipt_text = selected_text(notification['contents'][receipt_path].decode(), selected[receipt_path])
+            test(route + '_notify_loads_stage_and_failure_rules', lambda text=receipt_text:
+                 all(t in text for t in ['## PR待审阶段回执', '## 通知非阻塞与人工接手',
+                     '提交前先保存发送尝试并读回', '最终deliveryId分开'])
+                 and '阶段回执沿既有HTTP入口' not in text, True)
         test('webhook_load_includes_mentions_and_current_recovery', lambda:
-             all(t in webhook_text for t in ['文本回执与成员提醒', '当前发布操作与恢复', '--resume-notice'])
-             and 'POST /v1/receipts' not in webhook_text, True)
+             all(t in receipt_text for t in ['文本回执与成员提醒', '快捷通知脚本'])
+             and all(t in local_text for t in ['当前发布操作与恢复',
+                 'hezhou-release-notice.sh status', 'hezhou-release-notice.sh finalize',
+                 '新发布不读取群通知配置'])
+             and 'POST /v1/receipts' not in receipt_text, True)
         test('review_cannot_load_automation', lambda: load(area, metadata, 'review', phase='automation'), blocked=True)
         test('unknown_phase', lambda: load(area, metadata, 'delivery', phase='unexpected'), blocked=True)
-        legacy = copy.deepcopy(manifest); legacy.pop('phases'); legacy['schema_version'] = 1
-        test('schema1_read_compatibility', lambda: bool(validate_manifest(legacy, 'delivery')), True)
+        # 原文来自9b698a678bc637dee983a8361e26286516d65a9e的同路径清单；离线测试不依赖本机Git历史。
+        legacy = json.loads((ROOT / 'scripts/hiveflow/fixtures/spec-manifest-schema1.json').read_text())
+        for route in sorted(SCENARIOS):
+            expected_files = dict(legacy['common'], **legacy['scenarios'][route])
+            test('historical_schema1_' + route, lambda r=route:
+                 validate_manifest(legacy, r), expected_files)
+        legacy_schema2 = copy.deepcopy(legacy)
+        legacy_schema2.update(schema_version=2, phases=copy.deepcopy(manifest['phases']))
+        test('schema2_with_legacy_common', lambda:
+             validate_manifest(legacy_schema2, 'delivery', 'notify')[receipt_path], ['*'])
+        for baseline in (legacy, manifest):
+            for mutation in ('missing', 'extra'):
+                altered = copy.deepcopy(baseline)
+                if mutation == 'missing':
+                    del altered['common']['docs/06-自动化/HFL-001-规范加载入口.md']
+                else:
+                    altered['common']['docs/06-自动化/HFL-004-群反馈处理规则.md'] = ['*']
+                test(f'common_schema{baseline["schema_version"]}_{mutation}', lambda m=altered:
+                     validate_manifest(m, 'delivery'), blocked=True)
 
         for field, value in [('sha', ''), ('private', False), ('repo', 'other/spec'), ('default_branch', ''), ('evidence', '')]:
             test('metadata_' + field, lambda f=field, v=value: load(area, dict(metadata, **{f: v}), 'intake'), blocked=True)
@@ -157,9 +195,9 @@ def main():
             elif mutation == 'files':
                 altered['key'][4] = [MANIFEST]
             else:
-                for retired, original in RETIRED_ENTRIES.items():
-                    altered['contents'][retired] = altered['contents'].pop(original)
-                    altered['digests'][retired] = altered['digests'].pop(original)
+                retired, original = next(iter(RETIRED_ENTRIES.items()))
+                altered['contents'][retired] = altered['contents'].pop(original)
+                altered['digests'][retired] = altered['digests'].pop(original)
                 altered['key'][4] = sorted(altered['contents'])
             test('cache_' + mutation, lambda c=altered: load(area, metadata, 'intake', c), blocked=True)
         for mutation in ['schema', 'missing_scenario', 'unknown_scenario', 'includes', 'outside', 'url', 'source', 'absolute']:

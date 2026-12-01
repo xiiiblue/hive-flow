@@ -42,11 +42,14 @@ def handoff_authorization(auth, *, old_run, new_run, issue, mode, sha, key, now,
             and auth['issueNumber'] == issue and auth['mode'] == mode
             and auth[key] == sha, 'handoff authorization mismatch')
     require(type(auth['lockBlobSHA']) is str and re.fullmatch('[0-9a-f]{40}', auth['lockBlobSHA']), 'handoff lock hash')
-    require(auth['issueBlobSHA'] is None if issue is None else type(auth['issueBlobSHA']) is str
+    manual = (key == 'lockBlobSHA' and issue is not None and auth['issueBlobSHA'] is None
+              and auth['previousIssueRunId'] is None and auth['previousIssueRunEndedAt'] is None)
+    require(auth['issueBlobSHA'] is None if issue is None or manual else type(auth['issueBlobSHA']) is str
             and re.fullmatch('[0-9a-f]{40}', auth['issueBlobSHA']), 'handoff Issue hash')
     require(issue is None or type(auth['issueNumber']) is int, 'handoff Issue type')
     require(stamp(since) <= stamp(auth[ended_key]) <= stamp(auth['resultsVerifiedAt']) <= stamp(now)
             and stamp(auth[ended_key]) <= stamp(auth['approvedAt']) <= stamp(now), 'handoff chronology')
+    return manual
 
 
 def plan(operation, record, sha, run_id, mode, now, issue=None, authorization=None, results_known=False):
@@ -71,14 +74,15 @@ def plan(operation, record, sha, run_id, mode, now, issue=None, authorization=No
         return dict(result, write=True, record=next_record, nextAction='acquired_after_readback')
     require(record is not None and record['state'] in ('held', 'unknown'), 'no execution owner')
     if operation == 'handoff':
-        handoff_authorization(authorization, old_run=record['owner']['runId'], new_run=run_id,
+        manual = handoff_authorization(authorization, old_run=record['owner']['runId'], new_run=run_id,
                               issue=record['owner']['issueNumber'], mode=mode, sha=sha,
                               key='lockBlobSHA', now=now, since=record['updatedAt'])
         # unknown只能在宿主确认所有外部结果、旧进程已结束后由本人显式接棒。
         updated = deepcopy(record)
         updated.update(state='held', revision=record['revision'] + 1, updatedAt=now)
         updated['owner'].update(runId=run_id, mode=mode)
-        return dict(result, write=True, record=updated, nextAction='handoff_issue_before_business')
+        return dict(result, write=True, record=updated, nextAction=(
+            'manual_handoff_after_readback' if manual else 'handoff_issue_before_business'))
     require(authorization is None, 'unexpected handoff authorization')
     require(record['owner']['runId'] == run_id and record['owner']['mode'] == mode, 'another execution owns repository')
     if operation == 'guard':
@@ -107,6 +111,12 @@ def plan(operation, record, sha, run_id, mode, now, issue=None, authorization=No
 def apply(store, operation, **kwargs):
     record, sha = store.read(PATH)
     proposal = plan(operation, record, sha, **kwargs)
+    if proposal['nextAction'] == 'manual_handoff_after_readback':
+        # 手动任务没有逐单槽；仅真实存储确认缺失才允许省略第二层接棒。
+        # 404/完整树校验由store负责，未知/拒绝继续向上传播，禁止当成缺失。
+        issue = proposal['record']['owner']['issueNumber']
+        require(store.read(f'.hiveflow/control/issues/{issue}.json') == (None, None),
+                'manual handoff requires absent automatic Issue record')
     if proposal['write']:
         proposal['blobSHA'] = store.write(PATH, proposal['record'], sha)
     return proposal

@@ -243,7 +243,7 @@ class AdoptedIssueTests(unittest.TestCase):
         data['issue'].update(editor='github-actions', body=block + '\n\n' + BODY)
         data['sourceEvidence'] = dict(baselineIssue=baseline,
             editor={'login': 'github-actions', '__typename': 'Bot', 'databaseId': 41898282},
-            workflowRun=dict(id=123, repository='xiiiblue/hive-os', path='.github/workflows/issue-sync.yml',
+            workflowRun=dict(id=123, repository='xiiiblue/hive-os', path='.github/workflows/bug-sync.yml',
                 head_branch='main', head_sha='b' * 40, status='completed', conclusion='success', event='push',
                 html_url='https://github.com/xiiiblue/hive-os/actions/runs/123'), expectedManagedBlock=block)
         return data

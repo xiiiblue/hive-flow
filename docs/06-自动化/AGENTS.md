@@ -1,29 +1,26 @@
-# HiveFlow目录规则
+# `docs/06-自动化/` 维护与运行规则
 
 > 文档状态：Accepted
 >
 > 责任角色：Director
 >
-> 本文负责：限定本目录职责，并指向加载、修改和验证规则
+> 本文负责：约束 `docs/06-自动化/` 的规范加载底线、目录分工与文档维护检查
 
-本目录与`scripts/hiveflow/`维护HiveFlow规范、离线校验及既有私有控制分支工具，不是可部署应用。全仓操作权限、ACDL工程流程及代码规则以根[`AGENTS.md`](https://github.com/xiiiblue/hive-os/blob/81376639ffedf5ad8754ae856658779daebc4d34/AGENTS.md)和[`docs/00-规范/`](https://github.com/xiiiblue/hive-os/blob/81376639ffedf5ad8754ae856658779daebc4d34/docs/00-规范/README.md)为准；本页不增加事前确认条件，也不从文档文字产生执行许可。
+本文件在进入 `delivery` 路线或修改 `docs/06-自动化/` 时生效，权限底线服从仓库根 [AGENTS.md](https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/AGENTS.md)。
 
-当前企微入口及双机分工以[HFL-022](HFL-022-Hermes接入与双机协作.md)为准；MacMini由Director直接人机协同开发，不受Hermes调度。
+## 1. 运行加载底线
 
-## 开始任务
+- 所有业务任务先通过 `scripts/hiveflow/spec_loader.py` 按固定 Git 提交加载最小规范集，再执行判断；不得凭旧记忆、猜测或从旧仓库外链读取规则。
+- 加载规范本身不授予业务执行权限、部署权限或通知权限；权限始终以当前可信通道授权与根 `AGENTS.md` 为准。
+- `spec_loader.py` 加载失败、存在未提交的必读规范改动或版本不一致时必须停止，不得降级为旧缓存或部分规则继续执行。
 
-按[HFL-001：规范加载入口](HFL-001-规范加载入口.md)和同版本清单选择路线；先核验本地HiveOS身份、完整HEAD和差异，没有本地项目时才固定远端私有HiveOS版本。不要递归追读全部链接，不读取独立hive-flow作为运行依据。
+## 2. 文档维护底线
 
-- 负责人决定与私有结果遵守[本人入口与认证例外](HFL-003-协作流程与授权.md#角色与边界)：Hermes协调任务使用已认证本人企微单聊，本人直接Codex任务使用可信实际执行会话；企微当前本人消息仅按[认证例外](HFL-003-协作流程与授权.md#企微本人认证例外)核验后承接，不重复同范围审批，私有结果不发群。普通群反馈、采纳、旧许可均不等于开工。
-- 已明确的完整任务范围连续推进，不重复询问相同步骤；扩大风险、真实工具拒绝或停止要求按根规则处理。没有有效原生配置时默认手动；已批准通用任务按HFL-009/HFL-020执行，不逐单重设编号。
-- HiveOS Issue的可信来源查询及完成后的固定受众Webhook通知按[默认收尾](HFL-006-研发交付与原群回执.md#hermes交付收尾)处理，不能借通知扩大实施、部署、关单或台账权限。
-- 不恢复主动额度查询、余额阈值或流式演示；执行占用复用HFL-021的既有控制分支，不增加业务桥接指令、共享锁服务或平行调度器，不宣称原子锁、恰好一次副作用或硬中断。
-- 群调查、姓名、登记及单次回执遵守[群反馈规则](HFL-004-群反馈处理规则.md)，未知身份省略，不向群公开内部标识。
-
-## 修改本目录
-
-先检查分支、工作树和既有差异，只修改本次范围。按[HFL-016：文档维护规则](HFL-016-文档维护规则.md)保持单一正文，并同步编号、链接、清单和外部引用，按[HFL-017](HFL-017-安全与隐私规则.md)检查敏感内容。
-
-不擅自修改其他仓库、宿主规则、自动化配置、权限、运行服务、可见性或许可证。新增工具适配要说明真实能力、缺口和验证依据，不能照搬其他宿主的通过结论。
-
-运行`python3 scripts/hiveflow/check_docs.py`及实际受影响的离线测试，再按全仓STD-007完成规定检查。文档检查不等于业务测试或现场联调。修改后是否同步现行任务，按[规范同步规则](HFL-003-协作流程与授权.md#收尾与规范同步)在已有授权内处理，不能只因Git已更新就称配置生效。
+- 通用 HiveFlow 规则写入 `HFL-001/003/004/005/006/008/009/016/021`；HiveOS 特有的机器分工、企微通道名、环境公告时段与本机接入现状只写入 [HFL-022](HFL-022-Hermes接入与双机协作.md)。
+- 严禁在规范、脚本或测试中写入真实密钥、Webhook 地址、内网 IP、本机用户路径或群成员私有 ID。
+- 修改规范后必须运行：
+  - `TMPDIR=/tmp python3 scripts/hiveflow/check_docs.py`
+  - `TMPDIR=/tmp python3 -B scripts/hiveflow/test_spec_loading.py`
+  - `TMPDIR=/tmp python3 -m unittest discover -s scripts/hiveflow -p "test_*.py"`
+  - `TMPDIR=/tmp pnpm docs:check`（涉及脚本或清单变更时按根 `AGENTS.md` 跑 `TMPDIR=/tmp pnpm verify`）。
+- 本目录修改不会自动同步到 `docs/11-手册/05-自动化手册/`、`xiiiblue/flow` 网站或 `xiiiblue/hive-flow` 独立仓；维护顺序见 [HFL-016](HFL-016-文档维护规则.md) 与 [IDX-004](https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/docs/02-设计/00-索引与追踪/IDX-004-副产物维护链路.md)。

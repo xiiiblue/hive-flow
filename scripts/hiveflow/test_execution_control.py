@@ -144,6 +144,65 @@ class ExecutionTests(unittest.TestCase):
         run(store, 'handoff', 'native-B', now=LATER, authorization=auth)
         with self.assertRaises(ValueError): run(store, 'handoff', 'native-C', now=LATER, authorization=auth)
 
+    def test_bound_manual_handoff_without_automatic_issue_record(self):
+        store = SharedStore(); run(store, 'acquire'); run(store, 'bind', issue=12)
+        _, sha = store.read(PATH)
+        auth = authorization(sha, None)
+        auth.update(previousIssueRunId=None, previousIssueRunEndedAt=None)
+        before = store.writes
+        result = run(store, 'handoff', 'native-B', now=LATER, authorization=auth)
+        self.assertEqual(result['nextAction'], 'manual_handoff_after_readback')
+        self.assertEqual(store.writes, before + 1)
+        self.assertEqual(result['record']['owner']['issueNumber'], 12)
+        self.assertFalse(run(store, 'guard', 'native-B', issue=12, now=LATER)['write'])
+        with self.assertRaises(ValueError): run(store, 'guard', issue=12, now=LATER)
+        self.assertIsNone(store.read('.hiveflow/control/issues/12.json')[0])
+
+    def test_manual_handoff_rejects_existing_or_unknown_issue_record(self):
+        for failure in ('existing', 'unknown'):
+            store = SharedStore(); run(store, 'acquire'); run(store, 'bind', issue=12)
+            _, sha = store.read(PATH)
+            auth = authorization(sha, None)
+            auth.update(previousIssueRunId=None, previousIssueRunEndedAt=None)
+            before = deepcopy(store.values); writes = store.writes
+            original = store.read
+            def read(path):
+                if path == '.hiveflow/control/issues/12.json':
+                    if failure == 'unknown': raise RuntimeError('read result unknown')
+                    return {'state': 'full_delivery'}, 'b'*40
+                return original(path)
+            store.read = read
+            with self.subTest(failure=failure), self.assertRaises((ValueError, RuntimeError)):
+                run(store, 'handoff', 'native-B', now=LATER, authorization=auth)
+            self.assertEqual(store.writes, writes)
+            self.assertEqual(store.values, before)
+
+    def test_manual_handoff_keeps_all_binding_and_time_checks(self):
+        store = SharedStore(); run(store, 'acquire'); run(store, 'bind', issue=12)
+        _, sha = store.read(PATH)
+        auth = authorization(sha, None)
+        auth.update(previousIssueRunId=None, previousIssueRunEndedAt=None)
+        for field, value in [('previousIssueRunId', 'native-A'),
+                             ('previousIssueRunEndedAt', NOW), ('lockBlobSHA', 'b'*40),
+                             ('previousRunId', 'other'), ('nextRunId', 'other'),
+                             ('issueNumber', 13), ('mode', 'pr_review'),
+                             ('source', 'issue_comment'), ('approvedAt', NOW),
+                             ('previousRunEndedAt', '2026-01-03T02:00:00Z')]:
+            writes = store.writes
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                run(store, 'handoff', 'native-B', now=LATER,
+                    authorization=dict(auth, **{field: value}))
+            self.assertEqual(store.writes, writes)
+
+    def test_manual_authorization_cannot_skip_automatic_issue_handoff(self):
+        from execution_control import handoff_authorization
+        auth = authorization('a'*40, None)
+        auth.update(previousIssueRunId=None, previousIssueRunEndedAt=None)
+        with self.assertRaises(ValueError):
+            handoff_authorization(auth, old_run=None, new_run='native-B', issue=12,
+                                  mode='full_delivery', sha=None, key='issueBlobSHA',
+                                  now=LATER, since=NOW)
+
     def test_unbound_crash_can_be_handed_off_before_selection(self):
         store = SharedStore(); run(store, 'acquire')
         _, sha = store.read(PATH)
@@ -303,22 +362,22 @@ class BaselineTests(unittest.TestCase):
         from unittest.mock import patch
         store = SharedStore(); data = fixture()
         save_baseline(store, data['issue'], data['actor'], data['boundary'], data['now'])
-        workflow = dict(id=7, repository={'full_name': 'xiiiblue/hive-os'}, path='.github/workflows/issue-sync.yml',
+        workflow = dict(id=7, repository={'full_name': 'xiiiblue/hive-os'}, path='.github/workflows/bug-sync.yml',
                         head_branch='main', head_sha='a'*40, status='completed', conclusion='success',
                         event='push', html_url='https://github.com/xiiiblue/hive-os/actions/runs/7')
-        registry = """|问题编号|问题摘要|外部Issue|严重级别|状态|处理ACL|
+        registry = """|缺陷编号|缺陷摘要|外部Issue|严重级别|状态|处理ACL|
 |---|---|---|---|---|---|
-|ISSUE-000012|示例|[#12](https://github.com/xiiiblue/hive-os/issues/12)|S3|In Progress|—|
+|BUG-000012|示例|[#12](https://github.com/xiiiblue/hive-os/issues/12)|S3|In Progress|—|
 """
         # 公开副本只测同步核验契约；真实HiveOS生成器集成仍由上游验证。
-        generator_fixtures = {'scripts/workflows/manage-issue.mjs': 'export function managedIssueBlock() { return "<!-- HIVE-ISSUE-SYNC:START -->\\n> \\u6b63\\u5f0f\\u72b6\\u6001\\uff1aIn Progress\\n<!-- HIVE-ISSUE-SYNC:END -->"; }', 'scripts/lib/governance/issue-registry.mjs': 'export function extractIssueRows() { return [{external:"[#12](https://github.com/xiiiblue/hive-os/issues/12)"}]; }'}
+        generator_fixtures = {'scripts/workflows/manage-bug.mjs': 'export function managedBugBlock() { return "<!-- HIVE-ISSUE-SYNC:START -->\\n> \\u6b63\\u5f0f\\u72b6\\u6001\\uff1aIn Progress\\n<!-- HIVE-ISSUE-SYNC:END -->"; }', 'scripts/lib/governance/bug-registry.mjs': 'export function extractBugRows() { return [{external:"[#12](https://github.com/xiiiblue/hive-os/issues/12)"}]; }'}
         def api(endpoint):
             if endpoint.startswith('users/'):
                 return dict(id=41898282, type='Bot', login='github-actions[bot]')
             if '/actions/runs/' in endpoint:
                 return deepcopy(workflow)
             path = endpoint.split('/contents/')[1].split('?')[0]
-            content = registry.encode() if path.endswith('ISSUE/README.md') else generator_fixtures[path].encode()
+            content = registry.encode() if path.endswith('BUG/README.md') else generator_fixtures[path].encode()
             return dict(type='file', encoding='base64', content=base64.b64encode(content).decode())
         store.api = api
         block = expected_block(store, workflow, 12)
