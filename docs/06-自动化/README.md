@@ -6,7 +6,7 @@
 >
 > 本文负责：`docs/06-自动化/` 的目录导航，区分通用 HiveFlow 规则与 HiveOS 本仓本地化配置
 
-本目录是HiveOS现行 **HiveFlow 2.0** 规范的固定版本公开参考副本；唯一权威来源仍为HiveOS的`docs/06-自动化/`，本仓库不作为业务任务读取来源。阅读和运行时的唯一入口是 [HFL-001：规范加载入口](HFL-001-规范加载入口.md)，实际执行由 `scripts/hiveflow/spec_loader.py` 按 [spec-manifest.json](spec-manifest.json) 固定 Git 提交按需加载，不依赖人工记忆。操作权限与事前确认边界统一由仓库根 [AGENTS.md](https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/AGENTS.md) 决定。
+本目录是HiveOS现行 **HiveFlow 2.0** 规范的固定版本公开参考副本；唯一权威来源仍为HiveOS的`docs/06-自动化/`，本仓库不作为业务任务读取来源。阅读和运行时的唯一入口是 [HFL-001：规范加载入口](HFL-001-规范加载入口.md)，实际执行由 `scripts/hiveflow/spec_loader.py` 按 [spec-manifest.json](spec-manifest.json) 固定 Git 提交按需加载，不依赖人工记忆。操作权限与事前确认边界统一由仓库根 [AGENTS.md](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/AGENTS.md) 决定。
 
 ## 1. 通用 HiveFlow 规范（9 份）
 
@@ -33,5 +33,5 @@
 ## 3. 配套手册、工具与历史归档
 
 - **给团队看的使用手册**：[自动化手册](../11-手册/05-自动化手册/README.md)（面向成员、评审人和维护者的通俗说明与示例）。
-- **本仓自动化脚本与离线测试**：`scripts/hiveflow/`（入口说明见 [scripts/README.md](https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/scripts/README.md)）。
-- **已退出的历史协议与验收流水账**：[HiveFlow 历史归档](https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/docs/22-历史基线材料/HiveFlow历史归档/README.md)（含旧 Dots/Slack/桥接协议 `HFL-010/011/012/018/019/023` 与 `migration-map.json`，仅作历史核对）。
+- **本仓自动化脚本与离线测试**：`scripts/hiveflow/`（入口说明见 [scripts/README.md](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/scripts/README.md)）。
+- **已退出的历史协议与验收流水账**：[HiveFlow 历史归档](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/22-历史基线材料/HiveFlow历史归档/README.md)（含旧 Dots/Slack/桥接协议 `HFL-010/011/012/018/019/023` 与 `migration-map.json`，仅作历史核对）。

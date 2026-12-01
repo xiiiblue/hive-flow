@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def export_entry_path(link):
     path = link.split('#')[0]
     if '://' in path:
-        base = 'https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/'
+        base = 'https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/'
         require(path.startswith(base), 'export link has different source')
         path = path[len(base):]
         require('..' not in PurePosixPath(path).parts, 'export link leaves source')

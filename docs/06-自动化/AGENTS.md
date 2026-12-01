@@ -6,7 +6,7 @@
 >
 > 本文负责：约束 `docs/06-自动化/` 的规范加载底线、目录分工与文档维护检查
 
-本文件在进入 `delivery` 路线或修改 `docs/06-自动化/` 时生效，权限底线服从仓库根 [AGENTS.md](https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/AGENTS.md)。
+本文件在进入 `delivery` 路线或修改 `docs/06-自动化/` 时生效，权限底线服从仓库根 [AGENTS.md](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/AGENTS.md)。
 
 ## 1. 运行加载底线
 
@@ -23,4 +23,4 @@
   - `TMPDIR=/tmp python3 -B scripts/hiveflow/test_spec_loading.py`
   - `TMPDIR=/tmp python3 -m unittest discover -s scripts/hiveflow -p "test_*.py"`
   - `TMPDIR=/tmp pnpm docs:check`（涉及脚本或清单变更时按根 `AGENTS.md` 跑 `TMPDIR=/tmp pnpm verify`）。
-- 本目录修改不会自动同步到 `docs/11-手册/05-自动化手册/`、`xiiiblue/flow` 网站或 `xiiiblue/hive-flow` 独立仓；维护顺序见 [HFL-016](HFL-016-文档维护规则.md) 与 [IDX-004](https://github.com/xiiiblue/hive-os/blob/7cfc29821e67a0427ca321fbc5ce6496cec908a0/docs/02-设计/00-索引与追踪/IDX-004-副产物维护链路.md)。
+- 本目录修改不会自动同步到 `docs/11-手册/05-自动化手册/`、`xiiiblue/flow` 网站或 `xiiiblue/hive-flow` 独立仓；维护顺序见 [HFL-016](HFL-016-文档维护规则.md) 与 [IDX-004](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/02-设计/00-索引与追踪/IDX-004-副产物维护链路.md)。
