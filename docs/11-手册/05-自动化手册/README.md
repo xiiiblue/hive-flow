@@ -20,7 +20,7 @@ HiveFlow把群里的一句反馈接到调查、GitHub事项、研发和结果通
 
 普通问答由QueenBee回复原会话。企微登记核对本次消息和获准受众。HiveOS的GitHub Issue一旦有评审、PR待审、交付或正式受阻结果，NotifyBee在项目唯一的正式回执群提醒本单提出人。直接从GitHub来的Issue也适用。[回执分工](../../06-自动化/HFL-006-研发交付与原群回执.md#即时答疑与正式回执)
 
-HiveFlow负责从反馈到结果通知的协作，ACDL说明需求、设计、开发和验证怎样做。实际执行从[自动化规范入口](../../06-自动化/HFL-001-规范加载入口.md)加载本次路线。工程做法见[研发流程手册](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/11-手册/02-研发流程手册/README.md)。
+HiveFlow负责从反馈到结果通知的协作，ACDL说明需求、设计、开发和验证怎样做。实际执行从[自动化规范入口](../../06-自动化/HFL-001-规范加载入口.md)加载本次路线。工程做法见[研发流程手册](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/11-手册/02-研发流程手册/README.md)。
 
 ## 按问题选章
 
@@ -49,8 +49,8 @@ HiveFlow负责从反馈到结果通知的协作，ACDL说明需求、设计、�
 
 ## 接入状况和公开材料
 
-2.0指Hermes和双机协作这代规范。要判断某件事是否真的跑过，看[第12章的现场例子](12-接入与验证：从离线演练到真实使用.md)、[当前能力总表](../../06-自动化/HFL-022-Hermes接入与双机协作.md#当前能力与验收状态总表)和[带日期的历史验收台账](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/22-历史基线材料/HiveFlow历史归档/HFL-019-接入与验收记录.md)。周期任务的启用、暂停和恢复还要读回对应宿主的配置及原运行结果。
+2.0指Hermes和双机协作这代规范。要判断某件事是否真的跑过，看[第12章的现场例子](12-接入与验证：从离线演练到真实使用.md)、[当前能力总表](../../06-自动化/HFL-022-Hermes接入与双机协作.md#当前能力与验收状态总表)和[带日期的历史验收台账](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/22-历史基线材料/HiveFlow历史归档/HFL-019-接入与验收记录.md)。周期任务的启用、暂停和恢复还要读回对应宿主的配置及原运行结果。
 
-本手册的12章正文和3篇附录处于Review状态。网站从经过审阅的手册取材，公开副本提供规范参考和离线工具。维护时核对来源提交和公开范围。[网站](https://www.bluexiii.com/flow/) · [网站源码](https://github.com/xiiiblue/flow) · [HiveFlow公开仓库](https://github.com/xiiiblue/hive-flow)
+本手册的12章正文和3篇附录均为Accepted状态。网站从经过审阅的手册取材，公开副本提供规范参考和离线工具。维护时核对来源提交和公开范围。[网站](https://www.bluexiii.com/flow/) · [网站源码](https://github.com/xiiiblue/flow) · [HiveFlow公开仓库](https://github.com/xiiiblue/hive-flow)
 
-回到[全部手册](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/11-手册/README.md)或[文档中心](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/README.md)。
+回到[全部手册](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/11-手册/README.md)或[文档中心](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/README.md)。

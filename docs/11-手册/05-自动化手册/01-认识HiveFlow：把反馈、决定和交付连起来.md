@@ -90,6 +90,6 @@ HiveFlow尝试减少以下重复劳动：
 
 - [HFL-003：协作流程与授权](../../06-自动化/HFL-003-协作流程与授权.md)
 - [HFL-009：原生自动化任务模板](../../06-自动化/HFL-009-原生自动化任务模板.md)
-- [HFL-022：当前能力与验收状态总表](../../06-自动化/HFL-022-Hermes接入与双机协作.md#当前能力与验收状态总表)（历史逐日台账见[HFL-019归档](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/22-历史基线材料/HiveFlow历史归档/HFL-019-接入与验收记录.md)）
+- [HFL-022：当前能力与验收状态总表](../../06-自动化/HFL-022-Hermes接入与双机协作.md#当前能力与验收状态总表)（历史逐日台账见[HFL-019归档](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/22-历史基线材料/HiveFlow历史归档/HFL-019-接入与验收记录.md)）
 
 [返回目录](README.md)｜[下一篇：角色与工具：每个参与者负责什么](02-角色与工具：每个参与者负责什么.md)

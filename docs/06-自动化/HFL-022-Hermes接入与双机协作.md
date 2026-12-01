@@ -6,7 +6,7 @@
 >
 > 本文负责：集中定义 HiveOS 本仓的企微通道分工、双机协作、工作树与基线约束、示例开发环境/示例联调环境 发布公告规则及当前能力状态
 
-本文件是 HiveFlow 2.0 在 **HiveOS 本仓** 的唯一本地化与现状说明（随公共集加载）。所有旧 Dots、Slack 与独立 HTTP 桥接协议均已退出主线，仅作历史核对（见 [HiveFlow 历史归档](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/22-历史基线材料/HiveFlow历史归档/README.md)）。
+本文件是 HiveFlow 2.0 在 **HiveOS 本仓** 的唯一本地化与现状说明（随公共集加载）。所有旧 Dots、Slack 与独立 HTTP 桥接协议均已退出主线，仅作历史核对（见 [HiveFlow 历史归档](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/22-历史基线材料/HiveFlow历史归档/README.md)）。
 
 ## 企微通道与双机分工
 
@@ -19,7 +19,7 @@
 
 ## 远端 `main` 基线与工作树规则
 
-双机并行开发统一遵守 [STD-004 第 1.5 节](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/00-规范/STD-004-Git协作与开发验证.md#15远程main基线检查) 与 [STD-006](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/00-规范/STD-006-HiveOS本仓本地化约定.md#22双机主目录同步)：
+双机并行开发统一遵守 [STD-004 第 1.5 节](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/00-规范/STD-004-Git协作与开发验证.md#15远程main基线检查) 与 [STD-006](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/00-规范/STD-006-HiveOS本仓本地化约定.md#22双机主目录同步)：
 
 - **基线检查**：新任务开分支、续做旧分支及合入 `main` 前，通过 `TMPDIR=/tmp python3 -B scripts/hiveflow/main_baseline.py`（独占临时 Git 引用直查远端 `origin/main`，不依赖本地陈旧缓存）核对基线。
 - **独立工作树**：远程开发机 受管任务与并行任务须在规范路径的独立 worktree 中执行，不在共享主目录直接脏改；合入 `main` 并推送后，按 `STD-006` 同步 MacMini 与 远程开发机 主目录。
@@ -91,7 +91,7 @@
 
 ## 当前能力与验收状态总表
 
-下表浓缩自 [历史验收台账](https://github.com/xiiiblue/hive-os/blob/2652889b9c57b06deaf029f41b3557d297ddbff1/docs/22-历史基线材料/HiveFlow历史归档/HFL-019-接入与验收记录.md)（历史逐日记录及旧桥接验证留在归档目录）。**表中记录仅代表对应日期与范围的观测事实，不作为持续在线保证或未来未测范围的通过证明**；具体业务执行前仍按现场读回核验。
+下表浓缩自 [历史验收台账](https://github.com/xiiiblue/hive-os/blob/559058fb6781dbe25fb9dc7acf26350c07d7d4bd/docs/22-历史基线材料/HiveFlow历史归档/HFL-019-接入与验收记录.md)（历史逐日记录及旧桥接验证留在归档目录）。**表中记录仅代表对应日期与范围的观测事实，不作为持续在线保证或未来未测范围的通过证明**；具体业务执行前仍按现场读回核验。
 
 |能力项|当前生效结论与已验证范围（截至 2026-11）|明确未覆盖 / 限制|
 |---|---|---|
