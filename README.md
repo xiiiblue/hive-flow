@@ -28,8 +28,7 @@ HiveFlow是一套让人和智能体协同处理反馈的方法、规则与离线
 git clone https://github.com/xiiiblue/hive-flow.git
 cd hive-flow
 python3 -B scripts/check_repository.py
-python3 -B scripts/hiveflow/tests/test_spec_loading.py
-python3 -B -m unittest discover -s scripts/hiveflow -p 'test_*.py'
+python3 -B scripts/hiveflow/run_offline_tests.py
 python3 -B scripts/test_export.py
 ```
 
@@ -75,14 +74,14 @@ printf '%s\n' '{"operation":"initialize","record":null,"expectedBlobSHA":null,"o
 |`source_snapshot.py`|按固定版本清单过滤文本源码、核对缓存和检索所需规则|输入来自调用方已有权限；不联网拉取，不执行业务代码|
 |`execution_control.py`、`source_evidence.py`|研究共享占用、接棒与需求基线|上游含私有GitHub读写入口；公开版无条件关闭真实传输，仅保留合成测试|
 |`main_baseline.py`|新任务、续做与合入前的远端`main`基线核对（使用独占临时引用）|只读核对本地工作树与远端`main`差距，不自动修改或重置分支|
-|`wecom_notify.py`|固定配置预览、成员缓存、原通知查账与一次提交机制的参考实现|公开副本关闭真实HTTP发送和SSH读取，只用于本地数据与合成测试|
-|`test_*.py`|合成输入下的正例与拒绝路径|不替代真实宿主、账户、桥接及恢复验证|
+|`wecom_notify.py`、`deployment_notice.py`|固定配置预览、成员缓存、按批次发版公告与静音时段核对的参考实现|公开副本关闭真实HTTP发送和SSH读取，只用于本地数据与合成测试|
+|`run_offline_tests.py`、`test_*.py`|统一离线测试入口与合成输入下的正例/拒绝路径|不替代真实宿主、账户、桥接及恢复验证|
 
 接入其他项目时，先选择适用方法，核验目标仓库、身份、权限和写入副作用；保留自己的AGENTS与环境规则。内置HiveOS适配是参考实例，不应直接替换字符串后就当作真实授权。
 
 ## 来源、边界与维护关系
 
-内容来自HiveOS提交`559058fb6781dbe25fb9dc7acf26350c07d7d4bd`。上游规范是蜂巢实例的权威执行规则；本仓库是经过公开整理的参考版本。来源文档中的Accepted、Review、日期和现场状态属于原实例，其他项目按自己的实际证据确认。
+内容来自HiveOS提交`7451170c2eac69f073f421c92eb42665ef35059a`。上游规范是蜂巢实例的权威执行规则；本仓库是经过公开整理的参考版本。来源文档中的Accepted、Review、日期和现场状态属于原实例，其他项目按自己的实际证据确认。
 
 [来源清单](export-manifest.json)分别记录原始字节、公开整理后字节和调整原因。公开整理包括导航、许可语境与示例环境名称，不导入业务源码、凭据、原始消息或运行配置。维护链路为规范→介绍→网站→独立仓库；修改来源规则与修复本仓库公开说明分别记录。
 

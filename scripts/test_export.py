@@ -157,22 +157,18 @@ class ExportTests(unittest.TestCase):
             sync(self.root, self.files, changed, check=True)
         self.assertEqual((self.root / NAME).read_bytes(), before)
 
-    def test_pinned_entry_lookup_rejects_other_sources_and_commits(self):
+    def test_public_export_keeps_live_transports_disabled_and_loader_valid(self):
         root = Path(__file__).resolve().parents[1]
         sys.path.insert(0, str(root / 'scripts/hiveflow'))
         self.addCleanup(sys.path.pop, 0)
-        spec = importlib.util.spec_from_file_location('export_loading_fixture', root / 'scripts/hiveflow/tests/test_spec_loading.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        commit = json.loads((root / 'export-manifest.json').read_text())['commit']
-        base = 'https://github.com/xiiiblue/hive-os/blob/' + commit + '/'
-        self.assertEqual(module.export_entry_path('../../AGENTS.md'), 'AGENTS.md')
-        self.assertEqual(module.export_entry_path(base + 'AGENTS.md#规则'), 'AGENTS.md')
-        for target in (base.replace(commit, '0' * 40) + 'AGENTS.md',
-                       base.replace('xiiiblue/hive-os', 'other/repo') + 'AGENTS.md',
-                       base + '../AGENTS.md'):
-            with self.assertRaises(module.Blocked):
-                module.export_entry_path(target)
+        import queenbee_transport
+        import spec_loader
+        import wecom_notify
+        self.assertIs(wecom_notify.LIVE_TRANSPORTS_ENABLED, False)
+        self.assertIs(queenbee_transport.LIVE_TRANSPORTS_ENABLED, False)
+        manifest = json.loads((root / 'docs/06-自动化/spec-manifest.json').read_text())
+        for scenario in ('intake', 'review', 'delivery'):
+            self.assertTrue(spec_loader.validate_manifest(manifest, scenario))
 
     def test_malformed_manifest_is_rejected_without_reading_unlisted_files(self):
         for value in (None, [], {'schemaVersion': 1}):

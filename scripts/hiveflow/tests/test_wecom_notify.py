@@ -1,6 +1,7 @@
 """企微通知只做离线验证；所有发送器均为内存替身。"""
 import contextlib
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 import io
 import json
 import os
@@ -8,11 +9,13 @@ from pathlib import Path
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import deployment_notice as deployment
 import wecom_notify as notify
 
 
@@ -41,6 +44,127 @@ class NotifyTests(unittest.TestCase):
 
     def plan(self, text='第一段\n\n第二段', names=('示例成员甲',), delivery='example:notice:1'):
         return notify.plan_notification(self.config, delivery, text, names, message_format='text')[0]
+
+    def deployment_batch(self, starts_at, environments):
+        path = self.root / 'batch.json'
+        self.write(path, {'batch_id': '91b28a0e-f3eb-48e7-896c-c2787e594365',
+                          'starts_at': starts_at, 'environments': environments})
+        return path
+
+    def test_deployment_batch_applies_shanghai_daily_hours_and_environment_scope(self):
+        for start, environments, silent_reason in [
+            ('2026-12-12T07:59:59+08:00', ['foshan'], 'silent_hours'),
+            ('2026-12-12T08:00:00+08:00', ['foshan'], None),
+            ('2026-12-12T08:00:00+08:00', ['liaocheng'], None),
+            ('2026-12-13T13:59:59+00:00', ['51.8', 'hezhou', 'guicheng', 'liaocheng', 'foshan', '70.16', '50.220'], None),
+            ('2026-12-13T14:00:00+00:00', ['hezhou'], 'silent_hours'),
+            ('2026-12-12T12:00:00+08:00', ['51.8', '50.220', '70.16'], 'development_only'),
+        ]:
+            with self.subTest(start=start, environments=environments):
+                _, batch = deployment.load_batch(self.deployment_batch(start, environments))
+                self.assertEqual(batch['environments'], environments)
+                self.assertEqual(batch['silent_reason'], silent_reason)
+                self.assertEqual(batch['required'], silent_reason is None)
+                if silent_reason:
+                    with patch.object(notify, 'load_config') as load_config:
+                        self.assertEqual(deployment.run(SimpleNamespace(
+                            operation='send', batch_file=self.deployment_batch(start, environments)))['status'], 'silent')
+                    load_config.assert_not_called()
+
+    def test_flow_uses_current_hours_until_first_switch(self):
+        path = self.deployment_batch('2026-12-12T22:05:00+08:00', ['foshan'])
+        data = {**json.loads(path.read_text()), 'flow': 1}
+        journal = self.root / 'flow'
+        journal.mkdir()
+        def save_batch():
+            self.write(path, data)
+            self.write(journal / '000000.json', {'event': 'init', 'batch': data})
+        save_batch()
+        day = datetime.fromisoformat('2026-12-12T21:50:00+08:00')
+        night = datetime.fromisoformat('2026-12-12T22:00:00+08:00')
+        self.assertEqual(deployment.flow_notice(path, day), 'pending')
+        self.assertEqual(deployment.flow_notice(path, night), 'quiet')
+        data['fixed_window'] = True
+        save_batch()
+        self.assertIsNone(deployment.flow_notice(path, day))
+        data['starts_at'] = '2026-12-12T21:30:00+08:00'
+        save_batch()
+        self.assertEqual(deployment.flow_notice(path, day), 'pending')
+        switch = journal / '000001.json'
+        self.write(switch, {'event': 'switch', 'notice': 'wecom_ack'})
+        self.assertEqual(deployment.flow_notice(path, night), 'wecom_ack')
+        self.write(switch, {'event': 'switch', 'notice': 'silent'})
+        self.assertEqual(deployment.flow_notice(path, day), 'silent')
+        sites = [{'environment': name, 'request': name + '-id'} for name in ('foshan', 'hezhou')]
+        def refused(name):
+            return {'event': 'returned', 'environment': name, 'refused': name + '-id', 'exit': 75}
+        self.write(switch, {'event': 'switch', 'notice': 'silent', 'sites': sites})
+        self.write(journal / '000002.json', refused('hezhou'))
+        self.assertEqual(deployment.flow_notice(path, day), 'silent')
+        last = journal / '000003.json'
+        for changed in [{'exit': 1}, {'refused': 'wrong'}, {'event': 'receipt'}]:
+            self.write(last, {**refused('foshan'), **changed})
+            self.assertEqual(deployment.flow_notice(path, day), 'silent')
+        self.write(last, refused('foshan'))
+        self.assertEqual(deployment.flow_notice(path, day), 'pending')
+        self.write(switch, {'event': 'switch', 'notice': 'wecom_ack', **sites[0]})
+        self.assertEqual(deployment.flow_notice(path, night), 'wecom_ack')
+
+    def test_deployment_batch_rejects_missing_zone_unknown_or_duplicate_environments(self):
+        for start, environments in [
+            ('2026-12-12T15:00:00', ['foshan']),
+            ('2026-12-12T15:00:00+08:00', ['unknown']),
+            ('2026-12-12T15:00:00+08:00', ['foshan', 'foshan']),
+        ]:
+            with self.subTest(start=start, environments=environments):
+                with self.assertRaises(notify.NoticeError):
+                    deployment.load_batch(self.deployment_batch(start, environments))
+
+    def test_deployment_batch_can_send_only_before_start_during_same_days_notice_hours(self):
+        start = datetime.fromisoformat('2026-12-12T09:00:00+08:00')
+        deployment.validate_send_time(start, datetime.fromisoformat('2026-12-12T08:00:00+08:00'))
+        for now in ('2026-12-12T07:59:59+08:00', '2026-12-12T09:00:00+08:00',
+                    '2026-12-11T20:00:00+08:00'):
+            with self.subTest(now=now):
+                with self.assertRaises(notify.NoticeError):
+                    deployment.validate_send_time(start, datetime.fromisoformat(now))
+
+    def test_deployment_batch_sends_the_approved_message_once_for_all_environments(self):
+        config = {**self.config, 'repository': 'xiiiblue/hive-os', 'group': '照明智能运维系统'}
+        draft = self.root / 'notice.md'
+        message = (
+            '# 蜂巢环境更新公告\n\u2800\n蜂巢即将进行环境更新。\n'
+            '\u2800\n## 发布范围\n本次更新佛山、桂城和开发联调（51.8）。\n'
+            '\u2800\n## 预计时间\n**整批预计30分钟。** 桂城预计影响使用约20分钟，其余环境各约5分钟。\n'
+            '\u2800\n## 更新模块\n桌面工作台。**请在更新前保存正在编辑的内容。**\n'
+            '\u2800\n## 本次变化\n1. 更新工作台提示。\n'
+            '\u2800\n**本批仅此一条通知。** 群内发版公告每天北京时间22:00至次日08:00静音。\n'
+            '\u2800\n版本 a1b2c3d4，共1次提交。'
+        )
+        draft.write_text(message, encoding='utf-8')
+        args = SimpleNamespace(operation='plan', config=self.profile, text_file=draft, expected_sha256=None,
+                               batch_file=self.deployment_batch('2026-12-12T09:00:00+08:00',
+                                                                ['foshan', 'guicheng', '51.8']))
+        with patch.object(notify, 'load_config', return_value=config), patch.object(
+            deployment, 'validate_send_time'
+        ) as check_time, patch.object(
+            notify, 'post_webhook', return_value={'status': 'wecom_ack', 'http_status': 200, 'errcode': 0}
+        ) as post:
+            preview = deployment.run(args)
+            self.assertFalse(preview['sends_message'])
+            self.assertEqual(preview['text'], message)
+            post.assert_not_called()
+            args.operation = 'send'
+            with self.assertRaises(notify.NoticeError):
+                deployment.run(args)
+            args.expected_sha256 = preview['requestSHA256']
+            self.assertTrue(deployment.run(args)['submitted'])
+            self.assertFalse(deployment.run(args)['submitted'])
+            args.operation = 'status'
+            self.assertEqual(deployment.run(args)['status'], 'wecom_ack')
+            post.assert_called_once()
+            self.assertEqual(json.loads(post.call_args.args[1])['markdown']['content'], message)
+            check_time.assert_called_once()
 
     def test_release_receipt_only_exports_confirmed_hezhou_webhook_evidence(self):
         config = {**self.config, 'repository': 'xiiiblue/hive-os', 'group': '照明智能运维系统'}
